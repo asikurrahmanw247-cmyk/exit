@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto Message Generator v2.6.1</title>
+<style>
+:root{--ink:#2a1636;--mut:#7d6a8c;--pg:linear-gradient(160deg,#f7ecfb,#fdeef8 60%,#fff4ec);--card:#fff;--inp:#fff;--ln:#e6d6f0;--plum:#4a1257;--bad:#c0264a}
+[data-mode=dark]{--ink:#f3e8fb;--mut:#b7a3c6;--pg:linear-gradient(160deg,#1a0f24,#22122f);--card:#2a1838;--inp:#331d44;--ln:#4a2d60;--plum:#8a35a0}
+.s1{--a:#e6d9fb;--b:#d6c2f6;--bd:#b79af0;--ac:#3b1c8f;--bn:#4a2bb0}
+.s2{--a:#fdd9ea;--b:#fbc3dc;--bd:#f07bb0;--ac:#a3104f;--bn:#d6246e}
+.s3{--a:#fee3cc;--b:#fdd2b3;--bd:#f4a45d;--ac:#8a3a06;--bn:#e0600f}
+[data-mode=dark] .s1{--a:#3a2a63;--b:#2f2152;--bd:#6b4fb8;--ac:#d9c9ff;--bn:#7b57e0}
+[data-mode=dark] .s2{--a:#5c1f40;--b:#4a1833;--bd:#c24a85;--ac:#ffc9e0;--bn:#e0407f}
+[data-mode=dark] .s3{--a:#5a3416;--b:#47280f;--bd:#cf7d33;--ac:#ffd7b0;--bn:#f07a1a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:15px/1.5 "Segoe UI","Nirmala UI","Noto Sans Bengali",system-ui,sans-serif}
+.ic{width:22px;height:22px;fill:currentColor;flex:none}
+.apphd{position:sticky;top:0;z-index:7;display:flex;align-items:center;gap:12px;height:64px;padding:0 20px;color:#fff;background:linear-gradient(90deg,#3b0c47,#5a1664 60%,#7d2080)}
+.apphd h1{margin:0;font-size:21px;line-height:1.1;white-space:nowrap}
+.apphd small{opacity:.7}
+.apphd .grow{flex:1}
+.burger{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;flex:none}
+.burger:hover{background:rgba(255,255,255,.26)}
+.app{display:flex;min-height:calc(100vh - 64px)}
+.side{width:236px;flex:none;overflow:hidden;color:#fff;transition:width .2s;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 236 260' preserveAspectRatio='none'%3E%3Cpath d='M0 110C60 50 140 150 236 80V260H0Z' fill='white' fill-opacity='.07'/%3E%3C/svg%3E") left bottom/236px 260px no-repeat,linear-gradient(180deg,#3b0c47,#5a1664 55%,#7d2080)}
+.sc{position:sticky;top:64px;width:236px;max-height:calc(100vh - 64px);overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:6px}
+.nosb .side{width:0}
+.nav .chev{margin-left:auto;transition:transform .2s}
+.nav[aria-expanded=true] .chev{transform:rotate(180deg)}
+.nav{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:#fff;padding:11px 14px;border-radius:12px;font:inherit;text-align:left;cursor:pointer;position:relative;z-index:1}
+.nav:hover{background:rgba(255,255,255,.12)}
+.nav.on{background:linear-gradient(90deg,#f0529b,#d6307f);box-shadow:0 4px 14px rgba(240,82,155,.45)}
+.sep{border-top:1px solid rgba(255,255,255,.2);margin:8px 0}
+.main{flex:1;min-width:0;padding:16px 26px 50px;background:var(--pg)}
+.in{max-width:960px;margin:0 auto}
+.mode{display:flex;align-items:center;gap:10px;color:#fff}
+.mode .ic{width:24px;height:24px}
+#mode{width:60px;height:30px;border-radius:15px;border:0;background:rgba(255,255,255,.3);position:relative;cursor:pointer;padding:0}
+#mode::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+[data-mode=dark] #mode::after{left:33px}
+.bar{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap}
+.tb{flex:1 1 280px;display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;border-radius:14px;background:var(--inp);border:1px solid var(--ln);color:var(--plum)}
+#title,#rTitle{flex:1;min-width:0;border:0;background:none;font:600 20px inherit;font-family:inherit;color:var(--ink);outline:0}
+.btn{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 22px;border-radius:14px;font:600 17px inherit;font-family:inherit;cursor:pointer;background:var(--plum);color:#fff;border:2px solid var(--plum)}
+.btn.line{background:transparent;color:var(--ink)}
+#status{min-height:22px;margin:6px 4px 0;font-size:13.5px;color:var(--plum)}
+#status.err{color:var(--bad)}
+.panel{background:var(--card);border:2px solid var(--ln);border-radius:16px;padding:14px 18px;margin-top:8px}
+.st{background:var(--card);border:2px solid var(--bd);border-radius:18px;margin:16px 0;overflow:hidden;box-shadow:0 6px 20px rgba(120,60,140,.13)}
+.hd{display:flex;align-items:center;gap:14px;padding:14px 20px;background:linear-gradient(90deg,var(--a),var(--b))}
+.num{width:44px;height:44px;border-radius:50%;background:var(--bn);color:#fff;font:700 22px/44px sans-serif;text-align:center;font-style:normal;flex:none}
+.hd h2{margin:0;flex:1;font-size:22px;color:var(--ac)}
+.tile{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:var(--card);border:1.5px solid var(--bd);flex:none;box-shadow:0 3px 8px rgba(0,0,0,.1)}
+.tile .ic{width:30px;height:30px;color:var(--bn)}
+.bd{padding:16px 20px}
+.hint{margin:0 0 10px;color:var(--mut);font-size:14px}
+.drop{border:2px dashed var(--bd);border-radius:14px;padding:26px 16px;text-align:center;cursor:text;outline:0;background:var(--a)}
+.drop:focus,.drop.over{border-style:solid;box-shadow:0 0 0 3px var(--bd)}
+.drop .ic{width:54px;height:54px;color:var(--bn)}
+.drop b{display:block;font-size:21px;color:var(--ac)}
+.drop span{color:var(--mut)}
+.pb{display:inline-flex;align-items:center;gap:8px;background:var(--bn);color:#fff;border:2px solid var(--bn);border-radius:12px;padding:9px 18px;font:600 16px inherit;font-family:inherit;cursor:pointer}
+.pb.ob{background:transparent;color:var(--ac);border-color:var(--bd)}
+.pb.sm{padding:3px 11px;font-size:13px;border-radius:8px}
+.pb.bad{background:transparent;color:var(--bad);border-color:var(--bad)}
+.pb.ok{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.pb .ic{width:20px;height:20px}
+textarea,select{width:100%;border:1.5px solid var(--bd);border-radius:12px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--inp)}
+select{width:auto;padding:8px 10px}
+textarea{resize:vertical}
+textarea:focus,button:focus-visible,select:focus{outline:2px solid var(--bn);outline-offset:1px}
+#tpl{height:130px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{background:var(--a);color:var(--ac);border:1px solid var(--bd);border-radius:999px;padding:3px 12px;font:inherit;font-size:13px;cursor:pointer}
+.tw{overflow:auto;margin-top:12px;max-height:70vh;border:1px solid var(--bd);border-radius:10px}
+.tw.full{max-height:none}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 10px;border-bottom:1px solid var(--ln);text-align:left;white-space:nowrap}
+th{background:var(--a);color:var(--ac);position:sticky;top:0}
+.note{font-size:13px;color:var(--mut)}
+.warn{color:var(--bad);font-size:13.5px;margin-top:8px}
+#out{max-height:480px;overflow:auto;margin-top:12px}
+.card{border:1.5px solid var(--bd);border-radius:12px;padding:10px;margin-top:10px;background:var(--a)}
+.card:first-child{margin-top:0}
+.card.off{opacity:.5}
+.cl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cl input[type=checkbox],.tw input[type=checkbox]{width:18px;height:18px;accent-color:var(--bn)}
+#rCards{max-height:520px;overflow:auto;margin-top:12px}
+.st.strong{border-width:4px}
+.strong .fi,.strong textarea{border:2px solid var(--bd)}
+.sendbar label{font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.who{font-weight:700;color:var(--ac)}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.wl{display:flex;flex-direction:column;gap:2px;margin:-2px 0 4px 20px;padding-left:10px;border-left:2px solid rgba(255,255,255,.25);max-height:300px;overflow-y:auto;position:relative;z-index:1}
+.wi{display:flex;align-items:center;gap:2px;border-radius:8px}
+.wi.cur{background:rgba(255,255,255,.18)}
+.wt{flex:1;min-width:0;background:none;border:0;color:#fff;text-align:left;padding:6px 8px;border-radius:8px;cursor:pointer;font:inherit;font-size:14px}
+.wt:hover{background:rgba(255,255,255,.12)}
+.wt b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wt small{opacity:.7;font-size:11.5px}
+.wd{background:none;border:0;color:#ffb3c6;cursor:pointer;font-size:19px;padding:2px 8px;border-radius:6px}
+.wd:hover{background:rgba(255,255,255,.15)}
+.wn{font-size:12px;opacity:.75;padding:4px 8px}
+.s4{--a:#dcf5e8;--b:#c4ecd6;--bd:#7cd1a6;--ac:#0e6b43;--bn:#1f9d6b}
+[data-mode=dark] .s4{--a:#1c4a37;--b:#163b2c;--bd:#2f8f69;--ac:#b8f0d4;--bn:#2fbf88}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.dh h2{margin:0;font-size:26px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:12px 0}
+.stat{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;background:var(--card);border:2px solid var(--bd);box-shadow:0 6px 20px rgba(120,60,140,.1)}
+.stat b{display:block;font-size:30px;line-height:1.1;color:var(--ac)}
+.stat span:not(.tile){color:var(--mut);font-size:14px}
+.bar2{height:10px;border-radius:6px;background:var(--ln);overflow:hidden}
+.bar2 i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#d6246e,#e0600f)}
+.dw{display:grid;grid-template-columns:minmax(0,1.5fr) 80px 170px auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--ln)}
+.dw b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dw .pb,.panel .btn{--bn:var(--plum);--bd:var(--plum);--ac:var(--ink)}
+.badge{display:inline-block;margin-right:6px;padding:1px 10px;border-radius:999px;font-size:12px;background:var(--ln);color:var(--ink)}
+.badge.done{background:#1f9d6b;color:#fff}
+.badge.go{background:#e0600f;color:#fff}
+.rl{padding:10px 2px;border-bottom:1px solid var(--ln)}
+.rl b{display:inline}
+.rl .sn{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+#rPrev{white-space:pre-wrap;margin-top:8px}
+.vis{overflow:visible}.vis .hd{border-radius:14px 14px 0 0}
+.cbx{position:relative}.cbx .fi{padding-right:50px}
+.cbtn{position:absolute;right:6px;top:6px;width:34px;height:34px;border:0;border-radius:8px;background:var(--a);color:var(--ac);display:grid;place-items:center;cursor:pointer}
+.dd{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:15;background:var(--card);border:1.5px solid var(--bd);border-radius:12px;max-height:290px;overflow:auto;box-shadow:0 10px 28px rgba(60,20,80,.25)}
+.dd .it{padding:9px 14px;cursor:pointer;border-bottom:1px solid var(--ln)}
+.dd .it:last-child{border-bottom:0}
+.dd .it b{display:block}.dd .it small{color:var(--mut)}
+.dd .it:hover,.dd .it.on{background:var(--a)}
+.dd .dis{cursor:default;color:var(--mut)}.dd .dis:hover{background:none}
+#rCustom{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:10px}
+.cft{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px}
+.pb.big{width:100%;justify-content:center;padding:13px;font-size:18px;border-radius:14px}
+.panel .pb{--bn:var(--plum);--bd:var(--plum);--ac:var(--ink)}
+.rl.cur{background:var(--ln);border-radius:8px;padding-left:8px}
+.zs{flex:1;font-size:12.5px;color:var(--mut)}
+.zs.err{color:var(--bad)}
+.fi{width:100%;border:1.5px solid var(--ln);border-radius:10px;padding:9px 12px;font:inherit;color:var(--ink);background:var(--inp)}
+#modal{position:fixed;inset:0;background:rgba(20,5,30,.55);display:flex;align-items:center;justify-content:center;z-index:20}
+.mc{background:var(--card);border-radius:16px;padding:20px;width:min(440px,92vw);display:grid;gap:10px;max-height:90vh;overflow:auto}
+.mc h3{margin:0;font-size:20px}
+@media(max-width:820px){.side{position:fixed;top:64px;bottom:0;left:0;z-index:6;box-shadow:4px 0 18px rgba(0,0,0,.3)}.nosb .side{width:236px;transform:translateX(-105%)}.main{padding:14px}.apphd h1{font-size:17px}.apphd small{display:none}.dw{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+<symbol id="i-hist" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm3-10H5V5h10v4z"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 7V3.5L18.5 9H13zM8 14h8v2H8v-2z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66.19-.34.05-.08.07-.12C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.49 0 .56.33.47.51l-.07.15C12.96 17.55 11 21 11 21z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.4 5.4 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol>
+<symbol id="i-xl" viewBox="0 0 32 32"><rect x="10" y="4" width="19" height="24" rx="3" fill="#21a366"/><path d="M17 10h9M17 16h9M17 22h9M22 7v18" stroke="#fff" stroke-width="1.6" opacity=".9"/><rect x="2" y="8" width="17" height="16" rx="3" fill="#107c41"/><path d="M6.5 12.5l8 7M14.5 12.5l-8 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></symbol>
+<symbol id="i-dash" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></symbol>
+<symbol id="i-people" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol></defs></svg>
+
+<header class="apphd">
+  <button class="burger" id="burger" aria-label="Toggle sidebar" aria-expanded="true" data-i="menu"></button>
+  <svg width="50" height="34" viewBox="0 0 96 62" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8cc6"/><stop offset="1" stop-color="#e8438f"/></linearGradient></defs><path d="M4 48C16 28 30 52 48 34" fill="none" stroke="#ff8cc6" stroke-width="2" stroke-dasharray="3 4"/><g transform="rotate(-18 66 28)"><path d="M40 28L92 6 78 52 62 36 52 46 52 32Z" fill="url(#pg)"/><path d="M52 32L78 14 62 36Z" fill="#fff" fill-opacity=".35"/></g></svg>
+  <h1>Auto Message Generator</h1><small>v2.6.1</small>
+  <span class="grow"></span>
+  <div class="mode"><svg class="ic"><use href="#i-sun"/></svg><button id="mode" role="switch" aria-checked="false" aria-label="Dark mode"></button><svg class="ic"><use href="#i-moon"/></svg></div>
+</header>
+
+<div class="app">
+<aside class="side"><div class="sc">
+  <button class="nav" id="nDash" data-i="dash">Dashboard</button>
+  <button class="nav on" id="nNew" data-i="home">New Workspace</button>
+  <button class="nav" id="nPrev" data-i="hist" aria-expanded="false">Previous Work<svg class="ic chev"><use href="#i-chev"/></svg></button>
+  <div class="wl" id="wl" hidden><div class="wn" id="lastBackup"></div><div id="worksList"></div></div>
+  <button class="nav" id="nRep" data-i="chat">Reply Desk</button>
+  <button class="nav" id="nCon" data-i="people">Contacts</button>
+  <button class="nav" id="nBack" data-i="cloud">Backup</button>
+  <button class="nav" id="nRest" data-i="sync">Restore</button>
+  <div class="sep"></div>
+  <button class="nav" id="nSet" data-i="gear">Settings</button>
+  <button class="nav" id="nAbout" data-i="info">About</button>
+  <input type="file" id="restoreFile" accept=".json" hidden>
+</div></aside>
+
+<div class="main"><div class="in">
+  <div id="status" aria-live="polite"></div>
+
+  <div id="vDash" hidden>
+    <div class="dh"><h2>Dashboard</h2><button class="btn" id="dNew" data-i="home">New Workspace</button></div>
+    <div class="stats" id="stats"></div>
+    <div class="panel"><b>Overall progress</b><div class="note" id="ovTxt"></div><div class="bar2" style="margin-top:8px"><i id="ovBar" style="width:0"></i></div></div>
+    <div class="panel"><b>Recent works</b><div id="dList"></div></div>
+    <div class="panel row" id="dBk" style="justify-content:space-between"><span id="dBkTxt"></span><button class="btn" id="dBkBtn" data-i="cloud" style="height:40px;font-size:15px">Backup now</button></div>
+  </div>
+
+  <div id="vRep" hidden>
+    <div class="dh"><h2>Reply Desk</h2><span class="note">Collect Zoom requests in a table, fill your reply, then send.</span></div>
+    <div class="bar" style="margin-top:0">
+      <label class="tb" data-i="pen"><input type="text" id="rTitle" placeholder="Enter Title"></label>
+      <button class="btn" id="rSave" data-i="save">Save</button>
+      <button class="btn line" id="rNew" data-i="home">New work</button>
+      <button class="btn line" id="rPrevBtn" data-i="hist">Previous works</button>
+    </div>
+    <div class="panel" id="rWorks" hidden><b>Previous Reply Desk works</b><div id="rWorksList"></div></div>
+
+    <section class="st s2 vis strong">
+      <div class="hd"><i class="num">1</i><h2>Step 1: Enter new data</h2><span class="tile"><svg class="ic"><use href="#i-people"/></svg></span></div>
+      <div class="bd">
+        <p class="hint">Choose a saved contact from the list, or type the details. You can also paste the Zoom message below and the columns fill in by themselves.</p>
+        <div class="cbx">
+          <input class="fi" id="rWho" placeholder="Search contacts, or click to open the list" autocomplete="off">
+          <button class="cbtn" id="rDDbtn" type="button" aria-label="Show contacts"><svg class="ic"><use href="#i-chev"/></svg></button>
+          <div class="dd" id="rDD" hidden></div>
+        </div>
+        <div class="row">
+          <input class="fi" id="rName" placeholder="Name" style="flex:1 1 170px;width:auto">
+          <input class="fi" id="rTpin" placeholder="Tpin" style="flex:0 1 130px;width:auto">
+          <input class="fi" id="rEmail" type="email" placeholder="Zoom email" style="flex:1 1 210px;width:auto">
+          <button class="pb ob" id="rAddContact" type="button" data-i="people">Add new contact</button>
+        </div>
+        <div id="rCustom"></div>
+        <div class="row">
+          <input class="fi" id="rColName" placeholder="Add column name, for example Nagad" style="flex:1 1 230px;width:auto">
+          <button class="pb ob" id="rColAdd" type="button">Add column</button>
+          <span class="note">Press Enter to add</span>
+        </div>
+        <p class="hint" style="margin-top:12px">Their message from Zoom (optional)</p>
+        <textarea id="rTheir" style="height:100px" placeholder="Paste what they wrote in Zoom. Lines like  Nagad: 0171...  fill the columns by themselves."></textarea>
+        <div class="row"><button class="pb ob sm" id="rParse" type="button">Fill columns from this message</button><button class="pb ob sm" id="rClearEntry" type="button">Clear fields</button></div>
+        <div class="row"><button class="pb big" id="rAddRow" type="button" data-i="save">Add to Table</button></div>
+      </div>
+    </section>
+
+
+    <section class="st s4">
+      <div class="hd"><i class="num">&#8801;</i><h2>Info Table</h2><span class="tile"><svg class="ic"><use href="#i-xl"/></svg></span></div>
+      <div class="bd">
+        <div class="note" id="iCount" style="margin-top:0"></div>
+        <div id="iTable"></div>
+        <div class="row">
+          <button class="pb ob" id="iCopy" type="button" data-i="xl">Copy for Excel</button>
+          <button class="pb ob" id="iXlsx" type="button" data-i="xl">Export to Excel (.xlsx)</button>
+          <button class="pb bad sm" id="rClearRows" type="button">Clear table</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="st s3">
+      <div class="hd"><i class="num">2</i><h2>Step 2: Auto message template</h2><span class="tile"><svg class="ic"><use href="#i-chat"/></svg></span></div>
+      <div class="bd">
+        <div class="row" style="margin-top:0"><label>Saved replies: <select id="rTpl"><option value="">Choose...</option></select></label><button class="pb ob sm" id="rTplDel" type="button">Delete this saved reply</button></div>
+        <p class="hint">Click a column to add it to the message, or type it in curly brackets, like {Name}. Every row in the table gets its own message.</p>
+        <div id="rChips" class="chips"></div>
+        <textarea id="rReply" style="height:120px" placeholder="Type your auto message here, or choose a saved reply above"></textarea>
+        <div class="note" id="rPrev"></div>
+        <div class="row"><input class="fi" id="rTplName" placeholder="Name for this reply (to save it)" style="flex:1 1 220px;width:auto"><button class="pb ob" id="rTplSave" type="button" data-i="save">Save as reply</button></div>
+      </div>
+    </section>
+
+    <section class="st s1">
+      <div class="hd"><i class="num">3</i><h2>Step 3: Reply Table and send</h2><span class="tile"><svg class="ic"><use href="#i-send"/></svg></span></div>
+      <div class="bd">
+        <div class="note" id="rCount" style="margin-top:0"></div>
+        <div id="rTable"></div>
+        <div class="row">
+          <button class="pb" id="rGen" type="button" data-i="play">Generate messages</button>
+          <button class="pb ob" id="rCopy" type="button" data-i="xl">Copy reply table</button>
+          <button class="pb ob" id="rXlsx" type="button" data-i="xl">Export reply table (.xlsx)</button>
+        </div>
+        <div class="row sendbar">
+          <label>Select sheet: <select id="rTab"></select></label>
+          <button class="pb ob sm" id="rTabLoad" type="button">Load tabs</button>
+          <button class="pb" id="rSendSheet" type="button" data-i="cloud">Send to Google Sheet</button>
+          <button class="pb" id="rSendNow" type="button" data-i="send">Send to Sheet and Zoom now</button>
+        </div>
+        <div class="row">
+          <span class="note" id="rScope"></span>
+          <button class="pb ob sm" id="rSelAll" type="button">Select all</button>
+          <button class="pb ob sm" id="rSelPend" type="button">Select pending</button>
+          <button class="pb ob sm" id="rSelNone" type="button">Clear selection</button>
+          <button class="pb ob sm" id="rRefresh" type="button">Refresh status from sheet</button>
+          <button class="pb ob sm" id="rUnsyncAll" type="button">Unsync</button>
+          <button class="pb ob sm" id="rForget" type="button" hidden>Forget password</button>
+        </div>
+        <div id="rMsg" style="margin-top:8px;min-height:22px"></div>
+        <div id="rCards"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="vCon" hidden>
+    <div class="dh"><h2>Contacts</h2><span class="note" id="cCount"></span></div>
+    <section class="st s2">
+      <div class="hd"><i class="num">+</i><h2>Add a contact</h2><span class="tile"><svg class="ic"><use href="#i-people"/></svg></span></div>
+      <div class="bd">
+        <p class="hint">Save each person's Zoom email once. The tool finds it by Tpin, so your Excel table does not need an email column. Adding a Tpin that already exists updates that contact.</p>
+        <div class="row" style="margin-top:0">
+          <input class="fi" id="cName" placeholder="Name" style="flex:1 1 180px;width:auto">
+          <input class="fi" id="cTpin" placeholder="Tpin" style="flex:0 1 140px;width:auto">
+          <input class="fi" id="cEmail" type="email" placeholder="Zoom email" style="flex:1 1 220px;width:auto">
+          <button class="pb" id="cAdd" data-i="save">Add contact</button>
+        </div>
+        <p class="hint" style="margin-top:14px">Or paste many at once from Excel (three columns in this order: Name, Tpin, Zoom Email).</p>
+        <textarea id="cBulk" style="height:90px" placeholder="Name&#9;Tpin&#9;Zoom Email"></textarea>
+        <div class="row"><button class="pb ob" id="cBulkBtn">Add pasted contacts</button></div>
+      </div>
+    </section>
+    <section class="st s1">
+      <div class="hd"><i class="num">&#8801;</i><h2>Saved contacts</h2><span class="tile"><svg class="ic"><use href="#i-doc"/></svg></span></div>
+      <div class="bd">
+        <input class="fi" id="cSearch" placeholder="Search by name, Tpin or email">
+        <div id="cList" style="margin-top:12px"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="vWork">
+  <div class="bar">
+    <label class="tb" data-i="pen"><input type="text" id="title" placeholder="Enter Title"></label>
+    <button class="btn" id="saveBtn" data-i="save">Save</button>
+  </div>
+
+  <section class="st s1">
+    <div class="hd"><i class="num">1</i><h2>Step 1: Paste your Excel table</h2><span class="tile"><svg class="ic"><use href="#i-xl"/></svg></span></div>
+    <div class="bd">
+      <div class="drop" id="drop" tabindex="0">
+        <svg class="ic"><use href="#i-doc"/></svg>
+        <b>Paste or Upload Excel Table</b><span>(Ctrl + V works)</span>
+        <div class="row" style="justify-content:center"><button class="pb ob" id="upBtn" data-i="cloud">Upload file</button></div>
+        <input type="file" id="upFile" accept=".xlsx,.xls,.csv,.tsv,.txt" hidden>
+      </div>
+      <div class="row"><span id="tableInfo" class="note"></span><button class="pb ob sm" id="clearT" hidden>Clear table</button><button class="pb ob sm" id="expT" hidden>Expand table</button></div>
+      <div id="preview"></div>
+    </div>
+  </section>
+
+  <section class="st s2">
+    <div class="hd"><i class="num">2</i><h2>Step 2: Write the default message</h2><span class="tile"><svg class="ic"><use href="#i-chat"/></svg></span></div>
+    <div class="bd">
+      <p class="hint">Click a column to add it, or type it in curly brackets, like {Name}. Each row gets its own values. No email column? Pick the Tpin column below and the Zoom email is found in your saved Contacts.</p>
+      <div id="chips" class="chips"></div>
+      <textarea id="tpl" placeholder="Type your default message here..."></textarea>
+      <div id="warn" class="warn"></div>
+      <div class="row" style="justify-content:center">
+        <label>Send to (column): <select id="recip"><option value="">None</option></select></label>
+        <label>Name (column): <select id="nameCol"><option value="">None</option></select></label>
+        <label>Tpin (column): <select id="tpinCol"><option value="">None</option></select></label>
+        <button class="pb" id="saveTpl" data-i="save">Save default message</button>
+      </div>
+      <div class="note" id="saved" style="text-align:center"></div>
+    </div>
+  </section>
+
+  <section class="st s3">
+    <div class="hd"><i class="num">3</i><h2>Step 3: Generate messages</h2><span class="tile"><svg class="ic"><use href="#i-bolt"/></svg></span></div>
+    <div class="bd">
+      <p class="hint">Generate the messages, then copy them, or choose a sheet tab and send them. "Send to Sheet and Zoom now" also sends to Zoom at once. Tick messages to send only some; with none ticked, all pending messages are used.</p>
+      <div class="row" style="margin-top:0">
+        <button class="pb" id="gen" data-i="play">Generate messages</button>
+        <button class="pb ob" id="copyAll" data-i="copy" hidden>Copy all messages</button>
+        <button class="pb ob" id="copyXls" data-i="xl" hidden>Copy for Google Sheet (Email, Name, Message)</button>
+        <span id="count" class="note"></span>
+      </div>
+      <div class="row sendbar">
+        <label>Select sheet: <select id="gTab"></select></label>
+        <button class="pb ob sm" id="gTabLoad" type="button">Load tabs</button>
+        <button class="pb" id="gSendSheet" type="button" data-i="cloud">Send to Google Sheet</button>
+        <button class="pb" id="gSendNow" type="button" data-i="send">Send to Sheet and Zoom now</button>
+      </div>
+      <div class="row">
+        <span class="note" id="gScope"></span>
+        <button class="pb ob sm" id="gSelAll" type="button">Select all</button>
+        <button class="pb ob sm" id="gSelPend" type="button">Select pending</button>
+        <button class="pb ob sm" id="gSelNone" type="button">Clear selection</button>
+        <button class="pb ob sm" id="gRefresh" type="button">Refresh status from sheet</button>
+        <button class="pb ob sm" id="gUnsyncAll" type="button">Unsync</button>
+        <button class="pb ob sm" id="gForget" type="button" hidden>Forget password</button>
+      </div>
+      <div id="gMsg" style="margin-top:8px;min-height:22px"></div>
+      <div id="out"></div>
+    </div>
+  </section>
+</div>
+</div></div>
+</div>
+
+<div id="modal" hidden><div class="mc"><h3 id="mt"></h3><div id="mb" style="display:grid;gap:10px"></div><div class="row" style="justify-content:flex-end;margin:0"><button class="btn" style="height:40px;font-size:15px" id="mx">Close</button></div></div></div>
+
+<script>
+var headers=[],rows=[],raw='',generated=false,loading=false,timer=null,cur={id:null,sent:{},edits:{},sync:{},st:{}},tblFull=false,zjobs=[],zstop=false,curView='work';
+var $=function(id){return document.getElementById(id)};
+var DEFAULT_TPL="Hello {Name},\n\nPlease check this: {Details}\n\nThank you.";
+function ic(n){return '<svg class="ic"><use href="#i-'+n+'"/></svg>'}
+Array.prototype.forEach.call(document.querySelectorAll('[data-i]'),function(e){e.insertAdjacentHTML('afterbegin',ic(e.dataset.i))});
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);return true}catch(e){return null}}
+function defaultTpl(){return ls('amg_tpl')||DEFAULT_TPL}
+function status(m,bad){var s=$('status');s.textContent=m;s.className=bad?'err':''}
+function getWorks(){try{return JSON.parse(ls('amg_works')||'{}')}catch(e){return {}}}
+function putWorks(w){if(ls('amg_works',JSON.stringify(w))){return true}status('Could not save: browser storage is full or blocked.',true);return false}
+function schedule(){if(loading)return;clearTimeout(timer);timer=setTimeout(save,700)}
+
+/* mode */
+function setMode(m){document.documentElement.dataset.mode=m;$('mode').setAttribute('aria-checked',m=='dark');ls('amg_mode',m)}
+$('mode').onclick=function(){setMode(document.documentElement.dataset.mode=='dark'?'light':'dark')};
+setMode(ls('amg_mode')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+
+/* data in */
+function parse(t,d){
+  var out=[],row=[],cell='',q=false;
+  for(var i=0;i<t.length;i++){var c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){cell+='"';i++}else q=false}else cell+=c}
+    else if(c=='"'&&cell===''){q=true}
+    else if(c==d){row.push(cell);cell=''}
+    else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(cell);cell='';out.push(row);row=[]}
+    else cell+=c}
+  if(cell!==''||row.length){row.push(cell);out.push(row)}
+  return out.filter(function(r){return r.some(function(x){return String(x).trim()!==''})});
+}
+function toTSV(a){return a.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[\t\n\r"]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join('\t')}).join('\n')}
+function setData(t){raw=t;loadTable(false);schedule()}
+function loadXLSX(cb){
+  if(window.XLSX)return cb();
+  var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  s.onload=cb;s.onerror=function(){status('Could not load the Excel reader (needs internet). Copy the cells and press Ctrl+V, or save the file as CSV.',true)};
+  document.head.appendChild(s);
+}
+function readFile(f){
+  var n=f.name.toLowerCase(),r=new FileReader();
+  if(/\.xlsx?$/.test(n)){r.onload=function(){loadXLSX(function(){try{var wb=XLSX.read(r.result,{type:'array'});setData(toTSV(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''})));status('Loaded sheet: '+wb.SheetNames[0])}catch(e){status('Could not read that Excel file.',true)}})};r.readAsArrayBuffer(f)}
+  else{r.onload=function(){var t=r.result;setData(/\.csv$/.test(n)?toTSV(parse(t,',')):t)};r.readAsText(f)}
+}
+var drop=$('drop');
+drop.onclick=function(){drop.focus()};
+$('upBtn').onclick=function(e){e.stopPropagation();$('upFile').click()};
+$('upFile').onchange=function(e){if(e.target.files[0])readFile(e.target.files[0]);e.target.value=''};
+['dragover','dragenter'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over')})});
+['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(){drop.classList.remove('over')})});
+drop.addEventListener('drop',function(e){e.preventDefault();if(e.dataTransfer.files[0])readFile(e.dataTransfer.files[0])});
+document.addEventListener('paste',function(e){
+  if(/TEXTAREA|INPUT|SELECT/.test(e.target.tagName))return;
+  var t=e.clipboardData.getData('text');if(!t.trim())return;e.preventDefault();setView('work');setData(t);status('Table pasted.');
+});
+$('clearT').onclick=function(){setData('')};
+
+function loadTable(keep){
+  if(!keep){cur.sent={};cur.edits={};cur.sync={};cur.st={};G.sel={}}
+  var data=parse(raw,'\t'),pv=$('preview');pv.textContent='';
+  $('clearT').hidden=$('expT').hidden=!data.length;$('expT').textContent=tblFull?'Collapse table':'Expand table';
+  if(data.length<1){headers=[];rows=[];$('tableInfo').textContent='';buildChips();check();if(generated)generate();return}
+  var n=Math.max.apply(null,data.map(function(r){return r.length}));
+  headers=[];for(var j=0;j<n;j++){headers.push((data[0][j]||'').trim()||('Column '+(j+1)))}
+  rows=data.slice(1).map(function(r){var x=[];for(var j=0;j<n;j++)x.push((r[j]||'').trim());return x});
+  $('tableInfo').textContent=headers.length+' columns, '+rows.length+' rows found.';
+  var w=document.createElement('div');w.className='tw'+(tblFull?' full':'');
+  var tb=document.createElement('table'),hr=tb.createTHead().insertRow();
+  headers.forEach(function(h){var th=document.createElement('th');th.textContent=h;hr.appendChild(th)});
+  var bd=tb.createTBody();
+  rows.forEach(function(r){var tr=bd.insertRow();r.forEach(function(v){tr.insertCell().textContent=v})});
+  w.appendChild(tb);pv.appendChild(w);buildChips();check();if(generated)generate();
+}
+function buildChips(){
+  var c=$('chips');c.textContent='';
+  headers.forEach(function(h){var b=document.createElement('button');b.className='chip';b.type='button';b.textContent=h;b.onclick=function(){insertAtCursor('{'+h+'}')};c.appendChild(b)});
+  var s=$('recip'),keep=s.value;s.textContent='';
+  var o=document.createElement('option');o.value='';o.textContent='None';s.appendChild(o);
+  headers.forEach(function(h,i){var p=document.createElement('option');p.value=i;p.textContent=h;s.appendChild(p)});
+  if(keep!==''&&+keep<headers.length)s.value=keep;
+  else{var g=headers.findIndex(function(h){return /email/i.test(h)});if(g>=0)s.value=g}
+  var nc=$('nameCol'),nk=nc.value;nc.textContent='';
+  var no=document.createElement('option');no.value='';no.textContent='None';nc.appendChild(no);
+  headers.forEach(function(h,i){var p=document.createElement('option');p.value=i;p.textContent=h;nc.appendChild(p)});
+  if(nk!==''&&+nk<headers.length)nc.value=nk;
+  else{var ng=headers.findIndex(function(h){return /name/i.test(h)});if(ng>=0)nc.value=ng}
+  var tc=$('tpinCol'),tk=tc.value;tc.textContent='';
+  var to=document.createElement('option');to.value='';to.textContent='None';tc.appendChild(to);
+  headers.forEach(function(h,i){var p=document.createElement('option');p.value=i;p.textContent=h;tc.appendChild(p)});
+  if(tk!==''&&+tk<headers.length)tc.value=tk;
+  else{var tg=headers.findIndex(function(h){return /t\s*-?pin/i.test(h)});if(tg>=0)tc.value=tg}
+}
+function insertAtCursor(txt){
+  var t=$('tpl'),a=t.selectionStart,b=t.selectionEnd;
+  t.value=t.value.slice(0,a)+txt+t.value.slice(b);t.focus();t.selectionStart=t.selectionEnd=a+txt.length;tplChanged();
+}
+function idx(k){var key=k.trim().toLowerCase();return headers.findIndex(function(h){return h.toLowerCase()===key})}
+function fill(tpl,r){return tpl.replace(/\{([^{}]+)\}/g,function(m,k){var i=idx(k);return i<0?m:r[i]})}
+function check(){
+  var bad=[],re=/\{([^{}]+)\}/g,m,t=$('tpl').value;
+  while((m=re.exec(t))){if(idx(m[1])<0&&bad.indexOf(m[0])<0)bad.push(m[0])}
+  $('warn').textContent=(headers.length&&bad.length)?('No matching column for: '+bad.join(', ')+'. Check the spelling against the column names above.'):'';
+}
+function tplChanged(){cur.edits={};check();if(generated)generate();schedule()}
+
+function copy(text,btn){
+  function ok(){var o=btn.innerHTML;btn.textContent='Copied';btn.classList.add('ok');setTimeout(function(){btn.innerHTML=o;btn.classList.remove('ok')},1200)}
+  function fb(){var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(ta)}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(ok,fb);else fb();
+}
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
+
+function generate(){
+  var out=$('out'),sc=out.scrollTop;out.textContent='';
+  if(!rows.length){$('count').textContent='Paste a table in Step 1 first.';$('copyAll').hidden=$('copyXls').hidden=true;updateScope(G);return}
+  generated=true;
+  $('copyAll').hidden=$('copyXls').hidden=false;
+  $('count').innerHTML=ic('hist')+' '+rows.length+' messages ready'+(function(){if($('recip').value===''&&$('tpinCol').value==='')return'';var k=rows.filter(function(r){return !EMAIL.test(emailFor(r))}).length;return k?' ('+k+' without a Zoom email)':''})();
+  $('count').style.cssText='display:inline-flex;align-items:center;gap:6px';
+  renderCards(G,out);updateScope(G);out.scrollTop=sc;
+}
+var EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function getContacts(){try{var a=JSON.parse(ls('amg_contacts')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function putContacts(a){if(ls('amg_contacts',JSON.stringify(a)))return true;status('Could not save contacts: browser storage is full or blocked.',true);return false}
+function tkey(t){return String(t==null?'':t).trim().replace(/[\s,]/g,'').toLowerCase()}
+function contactByTpin(t){var k=tkey(t);if(!k)return null;var a=getContacts();for(var i=0;i<a.length;i++)if(tkey(a[i].tpin)===k)return a[i];return null}
+function emailFor(r){
+  var ri=$('recip').value,e=ri!==''?String(r[+ri]||'').trim():'';
+  if(EMAIL.test(e))return e;
+  var tc=$('tpinCol').value;if(tc!==''){var c=contactByTpin(r[+tc]);if(c)return c.email}
+  return '';
+}
+function nameFor(r){
+  var nm=$('nameCol').value;if(nm!==''&&r[+nm])return r[+nm];
+  var tc=$('tpinCol').value;if(tc!==''){var c=contactByTpin(r[+tc]);if(c&&c.name)return c.name}
+  return '';
+}
+function mergeContacts(list){
+  var a=getContacts(),added=0,upd=0;
+  list.forEach(function(x){
+    if(!x)return;var t=String(x.tpin||'').trim(),e=String(x.email||'').trim();
+    if(!t||!EMAIL.test(e))return;
+    var n=String(x.name||'').trim(),k=tkey(t),f=-1;
+    for(var i=0;i<a.length;i++)if(tkey(a[i].tpin)===k){f=i;break}
+    if(f>=0){a[f]={name:n||a[f].name,tpin:t,email:e};upd++}else{a.push({name:n,tpin:t,email:e});added++}
+  });
+  putContacts(a);return{added:added,upd:upd};
+}
+function renderCon(){
+  var all=getContacts().slice().sort(function(x,y){return String(x.name||x.tpin).toLowerCase()<String(y.name||y.tpin).toLowerCase()?-1:1});
+  var q=$('cSearch').value.trim().toLowerCase(),box=$('cList');box.textContent='';
+  $('cCount').textContent=all.length+' saved contact'+(all.length==1?'':'s');
+  var shown=all.filter(function(c){return !q||((c.name||'')+' '+c.tpin+' '+c.email).toLowerCase().indexOf(q)>=0});
+  if(!shown.length){box.appendChild(mk('div','note',all.length?'No contact matches your search.':'No contacts yet. Add one above, or paste a list.'));return}
+  var w=mk('div','tw'),tb=document.createElement('table'),hr=tb.createTHead().insertRow();
+  ['Name','Tpin','Zoom Email',''].forEach(function(h){var th=document.createElement('th');th.textContent=h;hr.appendChild(th)});
+  var bd=tb.createTBody();
+  shown.forEach(function(c){
+    var tr=bd.insertRow();tr.insertCell().textContent=c.name||'';tr.insertCell().textContent=c.tpin;tr.insertCell().textContent=c.email;
+    var td=tr.insertCell(),ed=mk('button','pb ob sm','Edit'),dl=mk('button','pb bad sm','Delete');
+    td.style.whiteSpace='nowrap';
+    ed.onclick=function(){$('cName').value=c.name||'';$('cTpin').value=c.tpin;$('cEmail').value=c.email;$('cName').focus();scrollTo(0,0)};
+    dl.onclick=function(){if(!confirm('Delete '+(c.name||c.tpin)+'?'))return;putContacts(getContacts().filter(function(x){return tkey(x.tpin)!==tkey(c.tpin)}));renderCon();status('Contact deleted.')};
+    td.appendChild(ed);td.appendChild(document.createTextNode(' '));td.appendChild(dl);
+  });
+  tb.appendChild(bd);w.appendChild(tb);box.appendChild(w);
+}
+function scfg(){try{var z=JSON.parse(ls('amg_sheet')||'null');return(z&&z.url)?z:null}catch(e){return null}}
+var sessPw=null;
+function askPass(cb){
+  if(sessPw){cb(sessPw);return}
+  modal('Google Sheet password',function(b){
+    var i=mk('input','fi'),g=mk('button','pb','Continue'),lab=mk('label','note'),ck=document.createElement('input');
+    ck.type='checkbox';lab.appendChild(ck);lab.appendChild(document.createTextNode(' Remember it until I close or reload this page (it is never saved on disk)'));
+    i.type='password';i.placeholder='Password';g.style.setProperty('--bn','var(--plum)');
+    g.onclick=function(){var v=i.value;if(!v)return;if(ck.checked)sessPw=v;closeModal();['rForget','gForget'].forEach(function(i){if($(i))$(i).hidden=!sessPw});cb(v)};
+    i.onkeydown=function(e){if(e.key==='Enter')g.click()};
+    b.appendChild(mk('div','note','Type the password you set in the Google Sheet script (SHEET_SECRET).'));
+    b.appendChild(i);b.appendChild(lab);b.appendChild(g);setTimeout(function(){i.focus()},50);
+  });
+}
+function sheetBlock(b){
+  var z={};try{z=JSON.parse(ls('amg_sheet')||'{}')||{}}catch(e){}
+  b.appendChild(mk('div','note','Google Sheet queue: HTML > Google Sheet > Zoom (optional)'));
+  var u=mk('input','fi'),m=mk('div','note'),r=mk('div','row');
+  u.type='text';u.placeholder='Google Sheet web app URL';u.value=z.url||'';r.style.margin='0';
+  function say(t,bad){m.textContent=t;m.style.color=bad?'var(--bad)':'var(--mut)'}
+  function add(t,fn){var x=mk('button','pb ob sm',t);x.style.setProperty('--ac','var(--ink)');x.style.setProperty('--bd','var(--plum)');x.onclick=fn;r.appendChild(x)}
+  add('Save',function(){var v=u.value.trim();if(!v){say('Paste the web app URL first.',true);return}ls('amg_sheet',JSON.stringify({url:v}));say('Saved in this browser.');if(generated)generate()});
+  add('Test connection',function(){var v=u.value.trim();if(!v){say('Paste the web app URL first.',true);return}
+    askPass(function(pw){if(!pw)return;status('Testing the Google Sheet connection...');
+      zpost({url:v,key:pw},{action:'ping'}).then(function(j){status(j.ok?'Connected to the Google Sheet.':'Failed: '+j.error,!j.ok)},function(){status('Could not reach the web app URL. Check the URL, and that access is set to Anyone.',true)})})});
+  add('Remove',function(){ls('amg_sheet',null);u.value='';say('Removed.');if(generated)generate()});
+  b.appendChild(u);b.appendChild(r);b.appendChild(m);
+  b.appendChild(mk('div','note','The sheet password is never saved. You type it each time you send.'));
+}
+function getReplies(){try{var a=JSON.parse(ls('amg_replies')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function putReplies(a){return ls('amg_replies',JSON.stringify(a))}
+function mergeReplies(list){var a=getReplies();list.forEach(function(x){if(!x||!x.name||!x.text)return;var f=-1;for(var i=0;i<a.length;i++)if(a[i].name.toLowerCase()===String(x.name).toLowerCase())f=i;if(f>=0)a[f]={name:String(x.name),text:String(x.text)};else a.push({name:String(x.name),text:String(x.text)})});putReplies(a)}
+function getRworks(){try{var o=JSON.parse(ls('amg_rworks')||'{}');return(o&&typeof o==='object')?o:{}}catch(e){return{}}}
+function putRworks(o){if(ls('amg_rworks',JSON.stringify(o)))return true;status('Could not save: browser storage is full or blocked.',true);return false}
+function snip(t,n){t=String(t||'').replace(/\s+/g,' ');return t.length>n?t.slice(0,n)+'...':t}
+function rsay(m,bad){var e=$('rMsg');e.textContent=m;e.style.color=bad?'var(--bad)':'var(--ink)'}
+function dlBlob(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a)}
+function nk(s){return String(s==null?'':s).toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')}
+function isBase(k){k=nk(k);return k==='name'||k==='tpin'||k==='zoomemail'||k==='email'||k==='mail'}
+
+/* ---- Reply Desk state ---- */
+var R={id:null,cols:[],rows:[],edit:-1},rTimer=null,cInputs=[],ddList=[],ddIdx=-1,rGen=false;
+var RP={p:'r',sel:{},
+  n:function(){return R.rows.length},
+  email:function(i){return rEmailOf(R.rows[i])},
+  name:function(i){return R.rows[i].name||''},
+  their:function(i){return R.rows[i].their||''},
+  extra:function(i){var r=R.rows[i];return [r.tpin||''].concat(R.cols.map(function(c){return r.vals[c]||''}))},
+  cols:function(){return ['Tpin'].concat(R.cols)},
+  msg:function(i){var r=R.rows[i];return r.msgEdit!==undefined?r.msgEdit:msgFor(r)},
+  setMsg:function(i,v){R.rows[i].msgEdit=v;rSchedule()},
+  sync:function(i){return R.rows[i].sync||null},
+  setSync:function(i,v){if(v)R.rows[i].sync=v;else delete R.rows[i].sync},
+  st:function(i){return R.rows[i].st||''},
+  setSt:function(i,v){R.rows[i].st=v||''},
+  isSent:function(i){return R.rows[i].st==='Sent'},
+  setSent:function(i,b){if(b)R.rows[i].st='Sent'},
+  title:function(){return $('rTitle').value.trim()||'Reply Desk'},
+  save:function(){rSchedule()},
+  say:function(m,b){rsay(m,b)},
+  redraw:function(){renderTable()}
+};
+function rSchedule(){clearTimeout(rTimer);rTimer=setTimeout(rSave,700)}
+function rSave(){
+  if(!R.rows.length&&!$('rTitle').value.trim()&&!$('rReply').value.trim())return false;
+  var w=getRworks();if(!R.id)R.id='r'+Date.now();
+  w[R.id]={id:R.id,title:$('rTitle').value.trim()||'Untitled reply work',cols:R.cols,rows:R.rows,tpl:$('rReply').value,updated:Date.now()};
+  if(putRworks(w)){status('Saved '+new Date().toLocaleTimeString());renderRworks();return true}return false;
+}
+function rEmailOf(r){if(r.email&&EMAIL.test(r.email))return r.email;var c=contactByTpin(r.tpin);return c?c.email:(r.email||'')}
+function rVal(r,key){var k=nk(key);if(k==='name')return r.name||'';if(k==='tpin')return r.tpin||'';if(k==='zoomemail'||k==='email'||k==='mail')return rEmailOf(r);for(var c in r.vals)if(nk(c)===k)return r.vals[c]||'';return ''}
+function fillRow(tpl,r){return tpl.replace(/\{([^{}]+)\}/g,function(m,k){var x=nk(k);var known=isBase(k)||R.cols.some(function(c){return nk(c)===x});return known?rVal(r,k):m})}
+function msgFor(r){return fillRow($('rReply').value,r)}
+function entryVals(){var o={};R.cols.forEach(function(c,i){if(cInputs[i])o[c]=cInputs[i].value});return o}
+function setEntryVals(o){R.cols.forEach(function(c,i){if(cInputs[i]&&o[c]!==undefined)cInputs[i].value=o[c]})}
+function rowFromEntry(){var r={name:$('rName').value.trim(),tpin:$('rTpin').value.trim(),email:$('rEmail').value.trim(),vals:{},their:$('rTheir').value.trim(),st:''},ev=entryVals();R.cols.forEach(function(c){r.vals[c]=(ev[c]||'').trim()});return r}
+
+/* ---- contact dropdown ---- */
+function ddRender(){
+  var q=$('rWho').value.trim().toLowerCase().split(/\s+/).filter(Boolean),box=$('rDD');box.textContent='';ddList=[];
+  getContacts().slice().sort(function(x,y){return String(x.name||x.tpin).toLowerCase()<String(y.name||y.tpin).toLowerCase()?-1:1}).forEach(function(c){
+    var hay=((c.name||'')+' '+c.tpin+' '+c.email).toLowerCase();if(q.every(function(t){return hay.indexOf(t)>=0}))ddList.push(c)});
+  if(!ddList.length){box.appendChild(mk('div','it dis',getContacts().length?'No contact matches. Fill in the details and press "Add new contact".':'No contacts yet. Fill in the details and press "Add new contact".'));return}
+  ddList.slice(0,80).forEach(function(c,i){
+    var d=mk('div','it'+(i===ddIdx?' on':''));d.appendChild(mk('b','',c.name||('Tpin '+c.tpin)));d.appendChild(mk('small','','Tpin '+c.tpin+' \u00b7 '+c.email));
+    d.onmousedown=function(e){e.preventDefault();pickC(c)};box.appendChild(d)});
+}
+function ddOpen(){ddRender();$('rDD').hidden=false}
+function ddClose(){$('rDD').hidden=true;ddIdx=-1}
+function ddScroll(){var el=$('rDD').querySelector('.it.on');if(el)el.scrollIntoView({block:'nearest'})}
+function ddKey(e){
+  var n=Math.min(ddList.length,80);
+  if(e.key==='ArrowDown'){e.preventDefault();if($('rDD').hidden)ddOpen();ddIdx=Math.min(n-1,ddIdx+1);ddRender();ddScroll()}
+  else if(e.key==='ArrowUp'){e.preventDefault();ddIdx=Math.max(0,ddIdx-1);ddRender();ddScroll()}
+  else if(e.key==='Enter'){if(!$('rDD').hidden&&ddList.length&&(ddIdx>=0||ddList.length===1)){e.preventDefault();pickC(ddList[ddIdx>=0?ddIdx:0])}}
+  else if(e.key==='Escape'){ddClose()}
+}
+function pickC(c){$('rName').value=c.name||'';$('rTpin').value=c.tpin;$('rEmail').value=c.email;$('rWho').value=c.name||c.tpin;ddClose();updatePrev();rsay('Contact selected. Add the other details, then press Add to Table.')}
+function autoContact(){var t=$('rTpin').value.trim();if(!t)return;var c=contactByTpin(t);if(!c)return;if(!$('rEmail').value.trim())$('rEmail').value=c.email;if(!$('rName').value.trim()&&c.name)$('rName').value=c.name}
+function addContactFromEntry(){
+  var n=$('rName').value.trim(),t=$('rTpin').value.trim(),e=$('rEmail').value.trim();
+  if(!t){rsay('Enter the Tpin to save this person as a contact.',true);return}
+  if(!EMAIL.test(e)){rsay('Enter a valid Zoom email to save this person as a contact.',true);return}
+  var r=mergeContacts([{name:n,tpin:t,email:e}]);rsay(r.upd?'Contact updated.':'New contact saved. It is now in the list.');
+}
+
+/* ---- columns ---- */
+function renderCustom(){
+  var box=$('rCustom');box.textContent='';cInputs=[];
+  R.cols.forEach(function(c,i){
+    var d=mk('div','cf'),top=mk('div','cft'),inp=mk('input','fi'),x=mk('button','pb bad sm','Remove');
+    x.type='button';x.title='Remove this column';x.onclick=function(){removeColumn(i)};
+    top.appendChild(mk('span','note',c));top.appendChild(x);inp.placeholder=c;d.appendChild(top);d.appendChild(inp);box.appendChild(d);cInputs.push(inp)});
+}
+function addColumn(name){
+  name=String(name||'').trim();if(!name)return;
+  if(isBase(name)){rsay('Name, Tpin and Zoom Email are always there.',true);return}
+  if(R.cols.some(function(c){return nk(c)===nk(name)})){rsay('That column is already added.',true);return}
+  var v=entryVals();R.cols.push(name);renderCustom();setEntryVals(v);$('rColName').value='';
+  renderChips();renderTable();updatePrev();rSchedule();rsay('Column "'+name+'" added. Type its value in the new box.');
+}
+function removeColumn(i){
+  var c=R.cols[i];if(!confirm('Remove the column "'+c+'" and its data from every row?'))return;
+  var v=entryVals();R.rows.forEach(function(r){delete r.vals[c]});R.cols.splice(i,1);delete v[c];
+  renderCustom();setEntryVals(v);renderChips();renderTable();updatePrev();rSchedule();
+}
+function parseMsg(t){var out=[];String(t).split(/\r?\n/).forEach(function(line){var m=line.match(/^\s*([^:]{1,40}?)\s*:\s*-?\s*(.*?)\s*$/);if(m&&m[2]!=='')out.push([m[1].trim(),m[2].trim()])});return out}
+function fillFromMessage(){
+  var pairs=parseMsg($('rTheir').value);
+  if(!pairs.length){rsay('No "Label: value" lines found in that message.',true);return}
+  var vals=entryVals(),added=[];
+  pairs.forEach(function(p){
+    var k=nk(p[0]);
+    if(k==='name')$('rName').value=p[1];
+    else if(k==='tpin')$('rTpin').value=p[1];
+    else if(k==='zoomemail'||k==='email'||k==='mail')$('rEmail').value=p[1];
+    else{var f=R.cols.filter(function(c){return nk(c)===k})[0];if(!f){f=p[0];R.cols.push(f);added.push(f)}vals[f]=p[1]}
+  });
+  renderCustom();setEntryVals(vals);renderChips();renderTable();autoContact();updatePrev();rSchedule();
+  rsay('Filled '+pairs.length+' field'+(pairs.length==1?'':'s')+' from the message'+(added.length?'. New columns added: '+added.join(', '):'')+'. Check them, then press Add to Table.');
+}
+
+/* ---- rows ---- */
+function clearEntry(){
+  ['rWho','rName','rTpin','rEmail','rTheir'].forEach(function(i){$(i).value=''});
+  cInputs.forEach(function(x){x.value=''});R.edit=-1;
+  var b=$('rAddRow');if(b&&b.lastChild&&b.lastChild.nodeType===3)b.lastChild.textContent='Add to Table';
+}
+function addRow(){
+  autoContact();var row=rowFromEntry();
+  if(!row.name&&!row.tpin&&!row.email){rsay('Enter at least a name, a Tpin or an email first.',true);return}
+  var upd=R.edit>=0;
+  if(upd){
+    var old=R.rows[R.edit];row.msgEdit=old.msgEdit;
+    if(old.sync&&rEmailOf(old).toLowerCase()===rEmailOf(row).toLowerCase()){row.sync=old.sync;row.st=old.st}
+    R.rows[R.edit]=row;R.edit=-1;
+  }else R.rows.push(row);
+  clearEntry();renderTable();updatePrev();rSchedule();rsay(upd?'Row updated.':'Row added to the table.');
+}
+function editRow(i){
+  var r=R.rows[i];R.edit=i;$('rWho').value='';$('rName').value=r.name;$('rTpin').value=r.tpin;$('rEmail').value=r.email;$('rTheir').value=r.their||'';
+  R.cols.forEach(function(c,k){if(cInputs[k])cInputs[k].value=r.vals[c]||''});
+  var b=$('rAddRow');b.lastChild.textContent='Update row';b.scrollIntoView({block:'center'});rsay('Editing row '+(i+1)+'. Change what you need, then press Update row.');
+}
+function renderChips(){
+  var c=$('rChips');c.textContent='';
+  ['Name','Tpin','Zoom Email'].concat(R.cols).forEach(function(h){var b=mk('button','chip',h);b.type='button';b.onclick=function(){
+    var t=$('rReply'),a=t.selectionStart,e=t.selectionEnd,ins='{'+h+'}';t.value=t.value.slice(0,a)+ins+t.value.slice(e);t.focus();t.selectionStart=t.selectionEnd=a+ins.length;
+    tplChanged2()};c.appendChild(b)});
+}
+function tplChanged2(){R.rows.forEach(function(r){delete r.msgEdit});updatePrev();renderTable();rSchedule()}
+function updatePrev(){
+  var t=$('rReply').value.trim(),box=$('rPrev');
+  if(!t){box.style.display='none';return}
+  var first=R.rows[0],row=first||rowFromEntry();
+  box.style.display='';box.textContent='Preview ('+(first?'first row':'current fields')+'):\n'+msgFor(row);
+}
+function rHeads(){return ['Name','Tpin','Zoom Email'].concat(R.cols)}
+
+/* ---- Info Table (the data) and Reply Table (messages and sending) ---- */
+function renderInfo(){
+  var box=$('iTable');box.textContent='';var any=R.rows.length>0;
+  $('iCount').textContent=any?(R.rows.length+' row'+(R.rows.length==1?'':'s')+' of information'):'No rows yet. Fill in Step 1 and press Add to Table.';
+  ['iCopy','iXlsx','rClearRows'].forEach(function(i){$(i).disabled=!any});
+  if(!any)return;
+  var w=mk('div','tw'),tb=document.createElement('table'),hr=tb.createTHead().insertRow();
+  ['#'].concat(rHeads(),['']).forEach(function(h){var th=document.createElement('th');th.textContent=h;hr.appendChild(th)});
+  var bd=tb.createTBody();
+  R.rows.forEach(function(r,i){
+    var tr=bd.insertRow();tr.insertCell().textContent=i+1;tr.insertCell().textContent=r.name;tr.insertCell().textContent=r.tpin;
+    var ec=tr.insertCell(),em=rEmailOf(r);ec.textContent=em||'no email';if(!EMAIL.test(em))ec.style.color='var(--bad)';
+    R.cols.forEach(function(c){tr.insertCell().textContent=r.vals[c]||''});
+    var td=tr.insertCell(),ed=mk('button','pb ob sm','Edit'),dl=mk('button','pb bad sm','Delete');td.style.whiteSpace='nowrap';
+    ed.type=dl.type='button';ed.onclick=function(){editRow(i)};
+    dl.onclick=function(){if(!confirm('Delete row '+(i+1)+'?'))return;R.rows.splice(i,1);RP.sel={};if(R.edit===i)clearEntry();renderTable();updatePrev();rSchedule()};
+    td.appendChild(ed);td.appendChild(document.createTextNode(' '));td.appendChild(dl);
+  });
+  w.appendChild(tb);box.appendChild(w);
+}
+function renderReply(){
+  var box=$('rTable');box.textContent='';var any=R.rows.length>0;
+  var miss=R.rows.filter(function(r){return !EMAIL.test(rEmailOf(r))}).length,pend=R.rows.filter(function(r){return r.st!=='Sent'}).length,syn=R.rows.filter(function(r){return r.sync}).length;
+  $('rCount').textContent=any?(R.rows.length+' row'+(R.rows.length==1?'':'s')+' \u00b7 '+pend+' pending \u00b7 '+syn+' synced with the sheet'+(miss?' \u00b7 '+miss+' without a Zoom email (skipped when sending)':'')):'No rows yet. Add rows in Step 1.';
+  ['rGen','rCopy','rXlsx','rSendSheet','rSendNow','rRefresh','rUnsyncAll','rSelAll','rSelPend','rSelNone'].forEach(function(i){$(i).disabled=!any});
+  updateScope(RP);
+  if(!any)return;
+  var w=mk('div','tw'),tb=document.createElement('table'),hr=tb.createTHead().insertRow();
+  var th0=document.createElement('th'),all=document.createElement('input');all.type='checkbox';all.title='Select all';
+  all.checked=R.rows.length>0&&R.rows.every(function(_,i){return RP.sel[i]});
+  all.onchange=function(){RP.sel={};if(all.checked)R.rows.forEach(function(_,i){RP.sel[i]=true});renderTable()};th0.appendChild(all);hr.appendChild(th0);
+  ['#','Name','Zoom Email','Message','Status',''].forEach(function(h){var th=document.createElement('th');th.textContent=h;hr.appendChild(th)});
+  var bd=tb.createTBody(),tpl=$('rReply').value.trim();
+  R.rows.forEach(function(r,i){
+    var tr=bd.insertRow(),ck=document.createElement('input');ck.type='checkbox';ck.checked=!!RP.sel[i];ck.onchange=function(){RP.sel[i]=ck.checked;updateScope(RP)};
+    tr.insertCell().appendChild(ck);tr.insertCell().textContent=i+1;tr.insertCell().textContent=r.name;
+    var ec=tr.insertCell(),em=rEmailOf(r);ec.textContent=em||'no email';if(!EMAIL.test(em))ec.style.color='var(--bad)';
+    var mc=tr.insertCell();mc.textContent=tpl?snip(RP.msg(i),70):'(write the template in Step 2)';mc.title=tpl?RP.msg(i):'';
+    tr.insertCell().appendChild(stBadge(RP,i));
+    var td=tr.insertCell(),sd=mk('button','pb sm','Send'),un=mk('button','pb ob sm','Unsync');td.style.whiteSpace='nowrap';sd.type=un.type='button';
+    sd.onclick=function(){sendOne(RP,i)};un.onclick=function(){unsyncIdx(RP,[i])};
+    td.appendChild(sd);if(r.sync){td.appendChild(document.createTextNode(' '));td.appendChild(un)}
+  });
+  w.appendChild(tb);box.appendChild(w);
+}
+function renderTable(){renderInfo();renderReply();if(rGen)renderCards(RP,$('rCards'));else $('rCards').textContent=''}
+
+/* ---- works (new / previous) ---- */
+function rReset(){RP.sel={};rGen=false;$('rCards').textContent=''}
+function rNew(){
+  clearTimeout(rTimer);rSave();R={id:null,cols:[],rows:[],edit:-1};rReset();
+  $('rTitle').value='';$('rReply').value='';renderCustom();clearEntry();renderChips();renderTable();updatePrev();
+  $('rWorks').hidden=true;status('New Reply Desk work started.');$('rTitle').focus();
+}
+function rOpen(id){
+  clearTimeout(rTimer);rSave();var w=getRworks()[id];if(!w)return;
+  R={id:w.id,cols:(w.cols||[]).slice(),rows:w.rows||[],edit:-1};rReset();
+  R.rows.forEach(function(r){if(r.st==='Queued'&&!r.sync)r.st=''});
+  $('rTitle').value=w.title;$('rReply').value=w.tpl||'';renderCustom();clearEntry();renderChips();renderTable();updatePrev();
+  $('rWorks').hidden=true;status('Opened: '+w.title);
+}
+function renderRworks(){
+  var w=getRworks(),list=Object.keys(w).map(function(k){return w[k]}).sort(function(a,b){return b.updated-a.updated}),box=$('rWorksList');box.textContent='';
+  if(!list.length){box.appendChild(mk('div','note','No saved Reply Desk works yet. A work saves by itself when you add a row or enter a title.'));return}
+  list.forEach(function(x){
+    var d=mk('div','rl'+(x.id===R.id?' cur':'')),h=mk('div'),bt=mk('div','btns');
+    d.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap';
+    h.appendChild(mk('b','',x.title));h.appendChild(mk('span','sn',(x.rows||[]).length+' rows \u00b7 saved '+new Date(x.updated).toLocaleString()));
+    var o=mk('button','pb sm','Open'),del=mk('button','pb bad sm','Delete');o.type=del.type='button';
+    o.onclick=function(){rOpen(x.id)};
+    del.onclick=function(){if(!confirm('Delete "'+x.title+'"? This cannot be undone. Make a backup first if you may need it.'))return;var w2=getRworks();delete w2[x.id];putRworks(w2);if(R.id===x.id)R.id=null;renderRworks()};
+    bt.appendChild(o);bt.appendChild(del);d.appendChild(h);d.appendChild(bt);box.appendChild(d);
+  });
+}
+function renderRep(){
+  var s=$('rTpl'),k=s.value,rs=getReplies();s.textContent='';
+  var o0=document.createElement('option');o0.value='';o0.textContent=rs.length?'Choose...':'No saved replies yet';s.appendChild(o0);
+  rs.forEach(function(r,i){var o=document.createElement('option');o.value=i;o.textContent=r.name;s.appendChild(o)});
+  s.value=(k!==''&&+k<rs.length)?k:'';
+  renderChips();renderTable();updatePrev();renderTabSelects();$('rForget').hidden=!sessPw;
+}
+
+/* ---- shared by the Reply Desk and the main workspace: sheet tab, sync, send ---- */
+var TABSEL_KEY='amg_tabsel',TABS_KEY='amg_tabs';
+function tabSel(){return ls(TABSEL_KEY)||''}
+function getTabs(){try{var a=JSON.parse(ls(TABS_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function renderTabSelects(){
+  ['gTab','rTab'].forEach(function(id){
+    var s=$(id);if(!s)return;s.textContent='';
+    var o=document.createElement('option');o.value='';o.textContent='New tab (named from the title)';s.appendChild(o);
+    var cur=tabSel(),seen=false;
+    getTabs().forEach(function(t){var p=document.createElement('option');p.value=t.name;p.textContent=t.name+(t.kind==='empty'?' (empty tab)':(t.pending?' ('+t.pending+' pending)':''));s.appendChild(p);if(t.name===cur)seen=true});
+    if(cur&&!seen){var q=document.createElement('option');q.value=cur;q.textContent=cur;s.appendChild(q)}
+    s.value=cur;
+  });
+}
+function passErr(j){if(/password/i.test((j&&j.error)||''))sessPw=null;var f=$('rForget');if(f)f.hidden=!sessPw;var g=$('gForget');if(g)g.hidden=!sessPw}
+function sheetErr(j){var e=(j&&j.error)||'unknown error';return e==='Unknown action'?'Your sheet script is older. Update it to version 5 (see the guide).':'Failed: '+e}
+function loadTabs(){
+  var c=scfg();
+  if(!c){status('Add your Google Sheet web app URL first (Settings > Google Sheet queue).',true);$('nSet').click();return}
+  askPass(function(pw){
+    if(!pw)return;status('Loading the sheet tabs...');
+    zpost({url:c.url,key:pw},{action:'tabs'}).then(function(j){
+      if(!j.ok){passErr(j);status(sheetErr(j),true);return}
+      ls(TABS_KEY,JSON.stringify(j.tabs||[]));var cur=tabSel();
+      if(cur&&!(j.tabs||[]).some(function(t){return t.name===cur}))ls(TABSEL_KEY,'');
+      renderTabSelects();status('Loaded '+(j.tabs||[]).length+' usable sheet tab(s). Choose one in "Select sheet".');
+    },function(){status('Could not reach the web app URL. Check the URL in Settings.',true)});
+  });
+}
+function selIdx(ctx){return Object.keys(ctx.sel).filter(function(k){return ctx.sel[k]}).map(Number).filter(function(i){return i<ctx.n()})}
+function allIdx(ctx){var a=[];for(var i=0;i<ctx.n();i++)a.push(i);return a}
+function scopeIdx(ctx){var s=selIdx(ctx);return s.length?s:allIdx(ctx)}
+function updateScope(ctx){
+  var el=$(ctx.p+'Scope');if(!el)return;var s=selIdx(ctx).length,pend=0;
+  for(var i=0;i<ctx.n();i++)if(!ctx.isSent(i))pend++;
+  el.textContent=s?('Applies to: '+s+' selected row'+(s==1?'':'s')):('Applies to: all pending rows ('+pend+')');
+}
+function stBadge(ctx,i){
+  var st=ctx.st(i),sy=ctx.sync(i),txt=ctx.isSent(i)?'Sent':(st||(sy?'Pending':'Not in sheet'));
+  var sp=mk('span'),cls='badge'+(txt==='Sent'?' done':/^Failed/.test(txt)?' go':'');
+  sp.appendChild(mk('span',cls,txt));
+  if(sy)sp.appendChild(mk('span','note',' synced: '+sy.tab+' #'+sy.row));
+  return sp;
+}
+function renderCards(ctx,box){
+  var sc=box.scrollTop;box.textContent='';
+  for(var i=0;i<ctx.n();i++)(function(i){
+    var card=mk('div','card'+(ctx.isSent(i)?' off':'')),top=mk('div','top'),left=mk('div','cl'),btns=mk('div','btns'),ck=document.createElement('input');
+    ck.type='checkbox';ck.checked=!!ctx.sel[i];ck.title='Select this message';ck.onchange=function(){ctx.sel[i]=ck.checked;updateScope(ctx)};
+    var em=ctx.email(i),nm=ctx.name(i);
+    left.appendChild(ck);
+    left.appendChild(mk('span','who',(i+1)+'.  '+(em?(nm?nm+' \u00b7 '+em:em):'Row '+(i+1)+' (no Zoom email found)')));
+    left.appendChild(stBadge(ctx,i));
+    var ta=mk('textarea');ta.value=ctx.msg(i);ta.rows=Math.min(10,ta.value.split('\n').length+1);ta.oninput=function(){ctx.setMsg(i,ta.value)};
+    var cm=mk('button','pb ob sm','Copy message'),sd=mk('button','pb sm','Send'),un=mk('button','pb ob sm','Unsync'),ms=mk('button','pb ob sm',ctx.isSent(i)?'Undo':'Mark sent');
+    cm.type=sd.type=un.type=ms.type='button';
+    cm.onclick=function(){copy(ctx.msg(i),cm)};
+    sd.onclick=function(){sendOne(ctx,i)};
+    un.onclick=function(){unsyncIdx(ctx,[i])};
+    ms.onclick=function(){ctx.setSent(i,!ctx.isSent(i));ctx.save();ctx.redraw()};
+    btns.appendChild(cm);btns.appendChild(sd);if(ctx.sync(i))btns.appendChild(un);if(ctx.markable)btns.appendChild(ms);
+    top.appendChild(left);top.appendChild(btns);card.appendChild(top);card.appendChild(ta);box.appendChild(card);
+  })(i);
+  box.scrollTop=sc;
+}
+function unsyncIdx(ctx,idxs){
+  var n=0;idxs.forEach(function(i){if(ctx.sync(i)){ctx.setSync(i,null);if(!ctx.isSent(i))ctx.setSt(i,'');n++}});
+  ctx.save();ctx.redraw();ctx.say(n?(n+' row'+(n==1?'':'s')+' unsynced. They stay in the Google Sheet, but this tool no longer links to them.'):'Those rows were not synced.');
+}
+function sendOne(ctx,i){
+  if(ctx.isSent(i)){if(!confirm('This message is already sent. Send it again?'))return;ctx.setSent(i,false);ctx.setSt(i,'');ctx.setSync(i,null)}
+  if(ctx.pre)ctx.pre();runSend(ctx,[i],true);
+}
+function runSend(ctx,idxs,now){
+  var c=scfg();
+  if(!c){status('Add your Google Sheet web app URL first (Settings > Google Sheet queue).',true);$('nSet').click();return}
+  var noEmail=0,noMsg=0,already=0,sentBefore=0,toQueue=[],toSend=[];
+  idxs.forEach(function(i){
+    if(ctx.isSent(i)){sentBefore++;return}
+    if(!EMAIL.test(ctx.email(i))){noEmail++;return}
+    if(!String(ctx.msg(i)).trim()){noMsg++;return}
+    if(ctx.sync(i)){already++;if(now)toSend.push(i);return}
+    toQueue.push(i);if(now)toSend.push(i);
+  });
+  if(!toQueue.length&&!toSend.length){
+    ctx.say(already?'Nothing new: those rows are already in the sheet. Use Unsync first if you want to add them again.':(sentBefore?'Those rows are already sent.':(noMsg?'Write the message template first.':'No rows with a valid Zoom email to send.')),true);return;
+  }
+  askPass(function(pw){
+    if(!pw)return;
+    var cfg={url:c.url,key:pw},tab=tabSel(),rep={queued:0,sent:0,failed:0,left:0};
+    function finish(){
+      var p=[];
+      if(rep.queued)p.push(rep.queued+' added to the sheet');
+      if(now)p.push(rep.sent+' sent to Zoom');
+      if(rep.failed)p.push(rep.failed+' failed');
+      if(rep.left)p.push(rep.left+' still pending, press send again');
+      if(!now&&already)p.push(already+' already in the sheet');
+      if(noEmail)p.push(noEmail+' skipped (no Zoom email)');
+      if(noMsg)p.push(noMsg+' skipped (empty message)');
+      if(sentBefore)p.push(sentBefore+' skipped (already sent)');
+      ctx.say(p.join(', ')+'.',rep.failed>0||rep.left>0);ctx.redraw();
+    }
+    function stepSend(){
+      if(!toSend.length)return finish();
+      var groups={},order=[];
+      toSend.forEach(function(i){var t=ctx.sync(i).tab;if(!groups[t]){groups[t]=[];order.push(t)}groups[t].push(i)});
+      var gi=0;
+      (function nextTab(){
+        if(gi>=order.length)return finish();
+        var t=order[gi++],list=groups[t];
+        ctx.say('Sending '+list.length+' message'+(list.length==1?'':'s')+' to Zoom, please wait...');
+        zpost(cfg,{action:'sendrows',tab:t,rows:list.map(function(i){return{row:ctx.sync(i).row,to:ctx.email(i)}})}).then(function(k){
+          if(!k.ok){passErr(k);ctx.say(sheetErr(k),true);ctx.redraw();return}
+          (k.results||[]).forEach(function(x,n){
+            var i=list[n];if(i===undefined)return;
+            if(x.ok){ctx.setSt(i,'Sent');ctx.setSent(i,true);rep.sent++}
+            else if(x.skipped&&/Time limit/.test(x.error||'')){rep.left++}
+            else if(x.skipped&&x.status==='Sent'){ctx.setSt(i,'Sent');ctx.setSent(i,true);rep.sent++}
+            else{ctx.setSt(i,x.status&&/^Failed/.test(x.status)?x.status:'Failed: '+(x.error||'unknown error'));rep.failed++}
+          });
+          ctx.save();ctx.redraw();nextTab();
+        },function(){ctx.say('Could not confirm. Check the Google Sheet before sending again.',true)});
+      })();
+    }
+    if(!toQueue.length)return stepSend();
+    ctx.say('Adding '+toQueue.length+' row'+(toQueue.length==1?'':'s')+' to the sheet...');
+    zpost(cfg,{action:'queue',tab:tab,batch:ctx.title(),columns:ctx.cols(),rows:toQueue.map(function(i){return{email:ctx.email(i),name:ctx.name(i),message:ctx.msg(i),their:ctx.their(i),extra:ctx.extra(i)}})}).then(function(j){
+      if(!j.ok){passErr(j);var m=sheetErr(j);if(/Tab not found/.test(j.error||''))m+=' Press "Load tabs" to refresh the list.';ctx.say(m,true);return}
+      if(!j.tab||j.firstRow==null){ctx.say('Added to the sheet, but your sheet script is an older version, so the tool cannot sync. Update it to version 5 (see the guide).',true);return}
+      toQueue.forEach(function(i,k){ctx.setSync(i,{tab:j.tab,row:j.firstRow+k,email:ctx.email(i)});ctx.setSt(i,'Pending')});
+      rep.queued=toQueue.length;
+      if(!tab){ls(TABSEL_KEY,j.tab);var ts=getTabs().filter(function(t){return t.name!==j.tab});ts.push({name:j.tab,kind:'message',rows:toQueue.length,pending:toQueue.length});ls(TABS_KEY,JSON.stringify(ts));renderTabSelects()}
+      ctx.save();ctx.redraw();stepSend();
+    },function(){ctx.say('Could not confirm. Check the Google Sheet before sending again.',true)});
+  });
+}
+function runRefresh(ctx){
+  var c=scfg();
+  if(!c){status('Add your Google Sheet web app URL first (Settings > Google Sheet queue).',true);$('nSet').click();return}
+  var ix=scopeIdx(ctx).filter(function(i){return ctx.sync(i)});
+  if(!ix.length){ctx.say('No synced rows to refresh. Rows become synced when you send them to the sheet.',true);return}
+  askPass(function(pw){
+    if(!pw)return;var cfg={url:c.url,key:pw},groups={},order=[],gi=0,upd=0,lost=0;
+    ix.forEach(function(i){var t=ctx.sync(i).tab;if(!groups[t]){groups[t]=[];order.push(t)}groups[t].push(i)});
+    ctx.say('Reading the status from the sheet...');
+    (function nextTab(){
+      if(gi>=order.length){ctx.save();ctx.redraw();ctx.say('Status refreshed for '+upd+' row'+(upd==1?'':'s')+(lost?'; '+lost+' row(s) changed or were removed in the sheet, so they were unsynced':'')+'.',lost>0);return}
+      var t=order[gi++],list=groups[t];
+      zpost(cfg,{action:'status',tab:t,items:list.map(function(i){return{row:ctx.sync(i).row,email:ctx.email(i)}})}).then(function(j){
+        if(!j.ok){passErr(j);ctx.say(sheetErr(j),true);return}
+        (j.items||[]).forEach(function(x,n){
+          var i=list[n];if(i===undefined)return;
+          if(!x.found||!x.match){ctx.setSync(i,null);if(!ctx.isSent(i))ctx.setSt(i,'');lost++;return}
+          var st=x.status||'Pending';ctx.setSt(i,st);if(st==='Sent')ctx.setSent(i,true);upd++;
+        });
+        nextTab();
+      },function(){ctx.say('Could not reach the web app URL.',true)});
+    })();
+  });
+}
+function bindBar(ctx){
+  var p=ctx.p;
+  $(p+'Tab').onchange=function(){ls(TABSEL_KEY,this.value);renderTabSelects()};
+  $(p+'TabLoad').onclick=loadTabs;
+  $(p+'SendSheet').onclick=function(){if(ctx.pre)ctx.pre();runSend(ctx,scopeIdx(ctx),false)};
+  $(p+'SendNow').onclick=function(){if(ctx.pre)ctx.pre();runSend(ctx,scopeIdx(ctx),true)};
+  $(p+'Refresh').onclick=function(){runRefresh(ctx)};
+  $(p+'UnsyncAll').onclick=function(){
+    var ix=scopeIdx(ctx).filter(function(i){return ctx.sync(i)});
+    if(!ix.length){ctx.say('No synced rows to unsync.');return}
+    if(!confirm('Unsync '+ix.length+' row'+(ix.length==1?'':'s')+'? They stay in the Google Sheet, but this tool will no longer link to them, so sending them again adds new sheet rows.'))return;
+    unsyncIdx(ctx,ix);
+  };
+  $(p+'SelAll').onclick=function(){for(var i=0;i<ctx.n();i++)ctx.sel[i]=true;ctx.redraw()};
+  $(p+'SelPend').onclick=function(){ctx.sel={};for(var i=0;i<ctx.n();i++)if(!ctx.isSent(i))ctx.sel[i]=true;ctx.redraw()};
+  $(p+'SelNone').onclick=function(){ctx.sel={};ctx.redraw()};
+}
+
+/* ---- main workspace context (same engine) ---- */
+var G={p:'g',sel:{},markable:true,
+  n:function(){return rows.length},
+  email:function(i){return emailFor(rows[i])},
+  name:function(i){return nameFor(rows[i])},
+  their:function(){return ''},
+  extra:function(i){var tc=$('tpinCol').value;return [tc!==''?rows[i][+tc]:'']},
+  cols:function(){return ['Tpin']},
+  msg:function(i){return (cur.edits[i]!==undefined)?cur.edits[i]:fill($('tpl').value,rows[i])},
+  setMsg:function(i,v){cur.edits[i]=v;schedule()},
+  sync:function(i){return (cur.sync||{})[i]||null},
+  setSync:function(i,v){cur.sync=cur.sync||{};if(v)cur.sync[i]=v;else delete cur.sync[i]},
+  st:function(i){return (cur.st||{})[i]||''},
+  setSt:function(i,v){cur.st=cur.st||{};if(v)cur.st[i]=v;else delete cur.st[i]},
+  isSent:function(i){return !!cur.sent[i]||((cur.st||{})[i]==='Sent')},
+  setSent:function(i,b){if(b)cur.sent[i]=1;else{delete cur.sent[i];if((cur.st||{})[i]==='Sent')delete cur.st[i]}},
+  title:function(){return $('title').value.trim()||'Messages'},
+  save:function(){schedule()},
+  say:function(m,b){var e=$('gMsg');e.textContent=m;e.style.color=b?'var(--bad)':'var(--ink)'},
+  redraw:function(){generate()},
+  pre:function(){if(!generated)generate()}
+};
+
+/* ---- export: copy for Excel and a real .xlsx file ---- */
+function infoData(){
+  var a=[rHeads().concat(['Their message'])];
+  R.rows.forEach(function(r){a.push([r.name,r.tpin,rEmailOf(r)].concat(R.cols.map(function(c){return r.vals[c]||''}),[r.their||'']))});
+  return a;
+}
+function replyData(){
+  var a=[rHeads().concat(['Message','Status','Sheet tab','Sheet row'])];
+  R.rows.forEach(function(r,i){a.push([r.name,r.tpin,rEmailOf(r)].concat(R.cols.map(function(c){return r.vals[c]||''}),[RP.msg(i),r.st||(r.sync?'Pending':''),r.sync?r.sync.tab:'',r.sync?String(r.sync.row):'']))});
+  return a;
+}
+function crc32(buf){var t=crc32.t;if(!t){t=crc32.t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}var x=0xFFFFFFFF;for(var i=0;i<buf.length;i++)x=t[(x^buf[i])&255]^(x>>>8);return(x^0xFFFFFFFF)>>>0}
+function zipStore(files){
+  var enc=new TextEncoder(),parts=[],cd=[],off=0;
+  files.forEach(function(f){
+    var nm=enc.encode(f.name),crc=crc32(f.data),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,f.data.length,true);h.setUint32(22,f.data.length,true);h.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(h.buffer),nm,f.data);
+    var c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,f.data.length,true);c.setUint32(24,f.data.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cd.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+f.data.length;
+  });
+  var cs=0;cd.forEach(function(p){cs+=p.length});
+  var e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob(parts.concat(cd,[new Uint8Array(e.buffer)]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function colL(i){var s='';i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+function xe(t){return String(t==null?'':t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function makeXlsx(aoa,name){
+  var enc=new TextEncoder(),NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  var widths=aoa[0].map(function(_,c){var m=0;aoa.forEach(function(r){var l=String(r[c]==null?'':r[c]).split('\n')[0].length;if(l>m)m=l});return Math.min(60,Math.max(8,m+2))});
+  var rowsX=aoa.map(function(r,ri){return '<row r="'+(ri+1)+'">'+r.map(function(v,ci){var s=ri===0?1:(String(v).indexOf('\n')>=0?2:0);return '<c r="'+colL(ci)+(ri+1)+'" t="inlineStr" s="'+s+'"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>'}).join('')+'</row>'}).join('');
+  var sheet=H+'<worksheet xmlns="'+NS+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+widths.map(function(w,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'}).join('')+'</cols><sheetData>'+rowsX+'</sheetData></worksheet>';
+  var sn=xe(String(name||'Reply Desk').replace(/[:\\\/?*\[\]]/g,' ').slice(0,31))||'Sheet1';
+  var files=[
+    ['[Content_Types].xml',H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ['_rels/.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml',H+'<workbook xmlns="'+NS+'" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="'+sn+'" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml',H+'<styleSheet xmlns="'+NS+'"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+    ['xl/worksheets/sheet1.xml',sheet]
+  ].map(function(f){return{name:f[0],data:enc.encode(f[1])}});
+  return zipStore(files);
+}
+function rExportX(data,what){
+  var t=($('rTitle').value.trim()||'table').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').slice(0,40)||'table';
+  dlBlob(makeXlsx(data,($('rTitle').value.trim()||'Reply Desk')+' '+what),'Reply-Desk-'+what+'-'+t+'-'+new Date().toISOString().slice(0,10)+'.xlsx');
+  rsay('Excel file downloaded.');
+}
+function zpost(c,o){var b={key:c.key};for(var k in o)b[k]=o[k];return fetch(c.url,{method:'POST',body:JSON.stringify(b)}).then(function(r){return r.json()})}
+function msgs(){return Array.prototype.map.call(document.querySelectorAll('#out textarea'),function(t){return t.value})}
+
+/* works */
+function save(){
+  if(!raw.trim()&&!$('title').value.trim())return false;
+  var w=getWorks();if(!cur.id)cur.id='w'+Date.now();
+  w[cur.id]={id:cur.id,title:$('title').value.trim()||'Untitled work',paste:raw,tpl:$('tpl').value,recip:$('recip').value,nameCol:$('nameCol').value,tpinCol:$('tpinCol').value,gen:generated,sent:cur.sent,edits:cur.edits,sync:cur.sync||{},st:cur.st||{},updated:Date.now()};
+  if(putWorks(w)){status('Saved '+new Date().toLocaleTimeString());renderWorks();return true}return false;
+}
+function resetUI(){generated=false;G.sel={};$('out').textContent='';$('copyAll').hidden=$('copyXls').hidden=true;$('count').textContent=''}
+function newWork(){
+  clearTimeout(timer);save();loading=true;cur={id:null,sent:{},edits:{},sync:{},st:{}};raw='';
+  $('title').value='';$('tpl').value=defaultTpl();resetUI();loadTable(true);loading=false;
+  setView('work');status('New workspace started.');$('title').focus();
+}
+function openWork(id){
+  clearTimeout(timer);save();var w=getWorks()[id];if(!w)return;
+  loading=true;cur={id:w.id,sent:w.sent||{},edits:w.edits||{},sync:w.sync||{},st:w.st||{}};Object.keys(cur.sent).forEach(function(k){if(cur.sent[k]===2)delete cur.sent[k]});raw=w.paste||'';
+  $('title').value=w.title;$('tpl').value=w.tpl;resetUI();loadTable(true);
+  if(w.recip!==''&&+w.recip<headers.length)$('recip').value=w.recip;
+  if(w.nameCol!==undefined&&(w.nameCol===''||+w.nameCol<headers.length))$('nameCol').value=w.nameCol;
+  if(w.tpinCol!==undefined&&(w.tpinCol===''||+w.tpinCol<headers.length))$('tpinCol').value=w.tpinCol;
+  if(w.gen)generate();loading=false;setView('work');status('Opened: '+w.title);
+}
+function wstats(w){var rn=Math.max(0,parse(w.paste||'','\t').length-1);return{rn:rn,sn:Math.min(rn,Object.keys(w.sent||{}).length)}}
+function sortedWorks(){var w=getWorks();return Object.keys(w).map(function(k){return w[k]}).sort(function(a,b){return b.updated-a.updated})}
+function renderWorks(){
+  var list=sortedWorks(),box=$('worksList'),t=ls('amg_lastbackup');box.textContent='';
+  $('lastBackup').textContent=t?('Last backup: '+new Date(+t).toLocaleDateString()):'No backup yet';
+  if(!list.length)box.appendChild(mk('div','wn','No saved works yet.'));
+  list.forEach(function(x){
+    var d=mk('div','wi'+(x.id===cur.id?' cur':'')),b=mk('button','wt'),del=mk('button','wd','\u00d7');
+    b.appendChild(mk('b','',x.title));b.appendChild(mk('small','',new Date(x.updated).toLocaleString()));
+    b.onclick=function(){openWork(x.id)};
+    del.title='Delete';del.setAttribute('aria-label','Delete '+x.title);
+    del.onclick=function(){
+      if(!confirm('Delete "'+x.title+'"? This cannot be undone. Make a backup first if you may need it.'))return;
+      var w=getWorks();delete w[x.id];putWorks(w);if(cur.id===x.id)cur.id=null;renderWorks();status('Deleted.')};
+    d.appendChild(b);d.appendChild(del);box.appendChild(d);
+  });
+  if(!$('vDash').hidden)renderDash();
+}
+function renderDash(){
+  var list=sortedWorks(),gen=0,sent=0;
+  var info=list.map(function(x){var s=wstats(x);if(x.gen){gen+=s.rn;sent+=s.sn}return s});
+  var defs=[['s1','doc',list.length,'Saved works'],['s2','send',gen,'Messages generated'],['s4','check',sent,'Messages sent'],['s3','hist',Math.max(0,gen-sent),'Pending']];
+  var st=$('stats');st.textContent='';
+  defs.forEach(function(d){var c=mk('div','stat '+d[0]),t=mk('div');c.innerHTML='<span class="tile">'+ic(d[1])+'</span>';
+    t.appendChild(mk('b','',String(d[2])));t.appendChild(mk('span','',d[3]));c.appendChild(t);st.appendChild(c)});
+  var pc=gen?Math.round(sent/gen*100):0;
+  $('ovTxt').textContent=gen?(sent+' of '+gen+' messages sent ('+pc+'%)'):'No messages generated yet.';
+  $('ovBar').style.width=pc+'%';
+  var box=$('dList');box.textContent='';
+  if(!list.length)box.appendChild(mk('div','note','No saved works yet. Press New Workspace to start.'));
+  list.slice(0,12).forEach(function(x,i){
+    var s=info[i],p=s.rn?Math.round(s.sn/s.rn*100):0,done=x.gen&&s.rn>0&&s.sn>=s.rn;
+    var r=mk('div','dw'),a=mk('div'),pr=mk('div'),bar=mk('div','bar2'),fi=mk('i');
+    a.appendChild(mk('b','',x.title));
+    a.appendChild(mk('span','badge'+(done?' done':x.gen?' go':''),done?'Done':x.gen?'In progress':'Draft'));
+    a.appendChild(mk('span','note',new Date(x.updated).toLocaleString()));
+    fi.style.width=(x.gen?p:0)+'%';bar.appendChild(fi);pr.appendChild(bar);
+    pr.appendChild(mk('span','note',x.gen?(s.sn+' of '+s.rn+' sent'):'Not generated yet'));
+    var bt=mk('button','pb sm','Open');bt.onclick=function(){openWork(x.id)};
+    r.appendChild(a);r.appendChild(mk('div','note',s.rn+' rows'));r.appendChild(pr);r.appendChild(bt);box.appendChild(r);
+  });
+  var t=ls('amg_lastbackup'),days=t?Math.floor((Date.now()-t)/864e5):0;
+  $('dBkTxt').textContent=t?('Last backup: '+new Date(+t).toLocaleString()+(days>=7?' ('+days+' days ago, consider a new one)':'')):'No backup made yet. Saved works live only in this browser, so make a backup.';
+}
+function backup(){
+  clearTimeout(timer);save();
+  var w=getWorks(),list=Object.keys(w).map(function(k){return w[k]});
+  if(!list.length&&!getContacts().length&&!getReplies().length&&!Object.keys(getRworks()).length){status('Nothing to back up yet.',true);return}
+  var blob=new Blob([JSON.stringify({app:'Auto Message Generator',version:'2.6.1',exported:new Date().toISOString(),defaultTpl:defaultTpl(),contacts:getContacts(),replies:getReplies(),rworks:getRworks(),works:list},null,1)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='message-works-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  ls('amg_lastbackup',String(Date.now()));renderWorks();status('Backup downloaded ('+list.length+' works, '+getContacts().length+' contacts).');
+}
+$('restoreFile').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){try{
+    var d=JSON.parse(r.result);if(!d||d.app!=='Auto Message Generator'||!Array.isArray(d.works))throw 0;
+    if(!confirm('Restore '+d.works.length+' work(s) from this backup? Works with the same ID are replaced. Other works stay.'))return;
+    var w=getWorks();d.works.forEach(function(x){if(x&&x.id)w[x.id]=x});
+    if(Array.isArray(d.contacts))mergeContacts(d.contacts);if(Array.isArray(d.replies))mergeReplies(d.replies);if(d.rworks&&typeof d.rworks==='object'){var rw=getRworks();for(var rk in d.rworks)rw[rk]=d.rworks[rk];putRworks(rw)}if(curView=='con')renderCon();
+    if(putWorks(w)){if(d.defaultTpl)ls('amg_tpl',d.defaultTpl);showWorks(true);status('Restored '+d.works.length+' work(s). Open one from the list.')}
+  }catch(err){status('This file is not a valid backup.',true)}};
+  r.readAsText(f);e.target.value='';
+};
+function setSB(open){document.body.classList.toggle('nosb',!open);$('burger').setAttribute('aria-expanded',open);ls('amg_sb',open?'1':'0')}
+function showWorks(v){$('wl').hidden=!v;$('nPrev').setAttribute('aria-expanded',v);if(v){renderWorks();setSB(true)}}
+function setView(v){
+  var was=curView;curView=v;
+  $('vDash').hidden=v!='dash';$('vWork').hidden=v!='work';$('vCon').hidden=v!='con';$('vRep').hidden=v!='rep';
+  $('nDash').classList.toggle('on',v=='dash');$('nCon').classList.toggle('on',v=='con');$('nNew').classList.toggle('on',v=='work');$('nRep').classList.toggle('on',v=='rep');
+  if(v=='dash')renderDash();
+  if(v=='con')renderCon();
+  if(v=='rep')renderRep();
+  if(v=='work'&&was=='con'&&generated)generate();
+  if(was!==v)scrollTo(0,0);
+  if(innerWidth<=820)setSB(false);
+}
+
+/* settings and about */
+function modal(t,build){$('mt').textContent=t;var b=$('mb');b.textContent='';build(b);$('modal').hidden=false}
+function closeModal(){$('modal').hidden=true}
+$('mx').onclick=closeModal;$('modal').onclick=function(e){if(e.target===this)closeModal()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+$('nSet').onclick=function(){modal('Settings',function(b){
+  b.appendChild(mk('div','note','Appearance'));
+  var r=mk('div','row');r.style.margin=0;
+  ['light','dark'].forEach(function(m){var x=mk('button','pb ob',m=='light'?'Light':'Dark');x.style.setProperty('--ac','var(--ink)');x.style.setProperty('--bd','var(--plum)');x.onclick=function(){setMode(m)};r.appendChild(x)});
+  b.appendChild(r);
+  b.appendChild(mk('div','note','Default message'));
+  var rd=mk('button','pb ob','Reset default message');rd.style.setProperty('--ac','var(--ink)');rd.style.setProperty('--bd','var(--plum)');
+  rd.onclick=function(){ls('amg_tpl',null);$('tpl').value=DEFAULT_TPL;tplChanged();status('Default message reset.');closeModal()};b.appendChild(rd);
+  sheetBlock(b);b.appendChild(mk('div','note','Saved data'));
+  var da=mk('button','pb bad','Delete all saved works');
+  da.onclick=function(){var n=Object.keys(getWorks()).length;if(!n){status('No saved works.');return}
+    if(!confirm('Delete all '+n+' saved work(s)? This cannot be undone. Make a backup first if you may need them.'))return;
+    ls('amg_works',null);cur.id=null;renderWorks();status('All saved works deleted.');closeModal()};
+  b.appendChild(da);
+})};
+$('nAbout').onclick=function(){modal('About',function(b){
+  ['Auto Message Generator v2.6.1','Paste or upload an Excel table, write one default message with column names in curly brackets, and get one ready message per row to copy into Zoom.','Works and settings are saved only in this browser on this computer. Use Backup regularly, and Restore to bring works back.'].forEach(function(t,i){b.appendChild(mk('div',i?'note':'',t))});
+})};
+
+/* events */
+$('tpl').addEventListener('input',tplChanged);
+$('title').addEventListener('input',schedule);
+$('recip').addEventListener('change',function(){if(generated)generate();schedule()});
+$('gen').onclick=function(){generate();schedule()};
+$('copyAll').onclick=function(){copy(msgs().join('\n\n------\n\n'),$('copyAll'))};
+$('copyXls').onclick=function(){copy(msgs().map(function(t,n){return emailFor(rows[n])+'\t'+nameFor(rows[n])+'\t"'+t.replace(/"/g,'""')+'"\tPending'}).join('\n'),$('copyXls'))};
+$('saveTpl').onclick=function(){$('saved').textContent=ls('amg_tpl',$('tpl').value)?'Saved. New workspaces will start with this message.':'Could not save in this browser.'};
+$('nNew').onclick=newWork;$('nDash').onclick=function(){setView('dash')};$('dNew').onclick=newWork;$('burger').onclick=function(){setSB(document.body.classList.contains('nosb'))};$('expT').onclick=function(){tblFull=!tblFull;var t=document.querySelector('.tw');if(t)t.classList.toggle('full',tblFull);this.textContent=tblFull?'Collapse table':'Expand table'};
+$('nPrev').onclick=function(){showWorks($('wl').hidden)};
+$('saveBtn').onclick=function(){clearTimeout(timer);if(!save())status('Add a title or paste a table first.',true)};
+$('nBack').onclick=$('dBkBtn').onclick=backup;
+$('nRest').onclick=function(){$('restoreFile').click()};
+bindBar(G);bindBar(RP);renderTabSelects();
+$('nCon').onclick=function(){setView('con')};
+$('nRep').onclick=function(){setView('rep')};
+$('rSave').onclick=function(){clearTimeout(rTimer);if(!rSave())status('Add a title or a row first.',true)};
+$('rNew').onclick=rNew;
+$('rPrevBtn').onclick=function(){var p=$('rWorks');p.hidden=!p.hidden;if(!p.hidden)renderRworks()};
+$('rTitle').addEventListener('input',rSchedule);
+$('rWho').addEventListener('focus',ddOpen);$('rWho').addEventListener('click',ddOpen);
+$('rWho').addEventListener('input',function(){ddIdx=-1;ddOpen()});$('rWho').addEventListener('keydown',ddKey);
+$('rDDbtn').onmousedown=function(e){e.preventDefault()};
+$('rDDbtn').onclick=function(){if($('rDD').hidden){$('rWho').focus();ddOpen()}else ddClose()};
+document.addEventListener('mousedown',function(e){if(!e.target.closest('.cbx'))ddClose()});
+$('rTpin').addEventListener('change',autoContact);
+$('rAddContact').onclick=addContactFromEntry;
+$('rColAdd').onclick=function(){addColumn($('rColName').value)};
+$('rColName').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addColumn($('rColName').value)}});
+$('rParse').onclick=fillFromMessage;
+$('rTheir').addEventListener('paste',function(){setTimeout(fillFromMessage,0)});
+$('rAddRow').onclick=addRow;$('rClearEntry').onclick=function(){clearEntry();rsay('')};
+$('rReply').addEventListener('input',tplChanged2);
+$('rTpl').addEventListener('change',function(){var v=$('rTpl').value;if(v==='')return;var r=getReplies()[+v];if(r){$('rReply').value=r.text;$('rTplName').value=r.name;tplChanged2()}});
+$('rTplSave').onclick=function(){
+  var n=$('rTplName').value.trim(),t=$('rReply').value.trim();
+  if(!n||!t){rsay('Type the auto message and a name for it first.',true);return}
+  mergeReplies([{name:n,text:t}]);renderRep();
+  var rs=getReplies();for(var i=0;i<rs.length;i++)if(rs[i].name.toLowerCase()===n.toLowerCase())$('rTpl').value=i;
+  rsay('Reply saved.');
+};
+$('rTplDel').onclick=function(){
+  var v=$('rTpl').value;if(v===''){rsay('Choose a saved reply to delete.',true);return}
+  var rs=getReplies();if(!confirm('Delete the saved reply "'+rs[+v].name+'"?'))return;
+  rs.splice(+v,1);putReplies(rs);renderRep();rsay('Saved reply deleted.');
+};
+$('rGen').onclick=function(){rGen=true;renderCards(RP,$('rCards'));rsay('Messages generated. Edit any message, then send.')};
+$('iCopy').onclick=function(){copy(toTSV(infoData()),$('iCopy'))};
+$('iXlsx').onclick=function(){rExportX(infoData(),'Info')};
+$('rCopy').onclick=function(){copy(toTSV(replyData()),$('rCopy'))};
+$('rXlsx').onclick=function(){rExportX(replyData(),'Replies')};
+$('rClearRows').onclick=function(){if(!confirm('Remove all rows from the table? (The Google Sheet is not changed.)'))return;R.rows=[];R.edit=-1;RP.sel={};renderTable();updatePrev();rSchedule()};
+$('rForget').onclick=function(){sessPw=null;$('rForget').hidden=true;$('gForget').hidden=true;rsay('Password forgotten.')};
+$('gForget').onclick=function(){sessPw=null;$('gForget').hidden=true;$('rForget').hidden=true;G.say('Password forgotten.')};
+$('cSearch').addEventListener('input',renderCon);
+$('cEmail').addEventListener('keydown',function(e){if(e.key==='Enter')$('cAdd').click()});
+$('cAdd').onclick=function(){
+  var n=$('cName').value.trim(),t=$('cTpin').value.trim(),e=$('cEmail').value.trim();
+  if(!t){status('Enter the Tpin.',true);return}
+  if(!EMAIL.test(e)){status('Enter a valid Zoom email.',true);return}
+  var r=mergeContacts([{name:n,tpin:t,email:e}]);
+  $('cName').value=$('cTpin').value=$('cEmail').value='';
+  renderCon();status(r.upd?'Contact updated.':'Contact added.');$('cName').focus();
+};
+$('cBulkBtn').onclick=function(){
+  var d=parse($('cBulk').value,'\t');
+  if(!d.length){status('Paste your list first.',true);return}
+  if(d[0].length>=3&&!EMAIL.test(String(d[0][2]).trim()))d.shift();
+  var list=d.map(function(r){return{name:r[0],tpin:r[1],email:r[2]}});
+  var bad=list.filter(function(x){return !String(x.tpin||'').trim()||!EMAIL.test(String(x.email||'').trim())}).length;
+  var r=mergeContacts(list);$('cBulk').value='';renderCon();
+  status(r.added+' added, '+r.upd+' updated'+(bad?', '+bad+' skipped (missing Tpin or invalid email)':'')+'.',bad>0&&!(r.added+r.upd));
+};
+$('nameCol').addEventListener('change',function(){if(generated)generate();schedule()});
+$('tpinCol').addEventListener('change',function(){if(generated)generate();schedule()});
+
+$('tpl').value=defaultTpl();
+renderWorks();
+setSB(ls('amg_sb')==null?innerWidth>820:(ls('amg_sb')=='1'&&innerWidth>820));
+setView(Object.keys(getWorks()).length?'dash':'work');
+</script>
+</body>
+</html>
