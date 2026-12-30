@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>n8n + Docker + ngrok Setup Guide v2.1.0</title>
+<style>
+:root{--bg:#f5f6fd;--side:#fff;--card:#fff;--ink:#17154a;--mute:#5b5f82;--line:#e4e6f5;--pri:#4f2fd6;--pri2:#ede9fe;--rose:#ea4b71;--ok:#16a34a;--okbg:#ecfdf3;--warn:#fff6e0;--warnl:#f3dca0;--tip:#eef3ff;--code:#1c2140;--codet:#e6e8ff;--chip:#eef0fb}
+:root[data-theme=dark]{--bg:#0e1024;--side:#14173a;--card:#171a3e;--ink:#eceeff;--mute:#a3a8d1;--line:#2a2e5c;--pri:#8b73ff;--pri2:#26236b;--okbg:#10301f;--warn:#3a3016;--warnl:#5c4d1f;--tip:#1a2250;--code:#0a0c1f;--chip:#242859}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,"Segoe UI",system-ui,sans-serif}
+a{color:var(--pri);font-weight:600;text-decoration:none}
+code{font:12.5px ui-monospace,Consolas,monospace;background:var(--chip);border-radius:5px;padding:1px 6px;word-break:break-word}
+aside{position:fixed;inset:0 auto 0 0;width:236px;background:var(--side);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;overflow-y:auto}
+.brand{font-weight:800;font-size:22px;line-height:1.15;padding:0 6px 22px}.brand svg{display:block;margin-bottom:8px}
+nav a{display:flex;gap:10px;align-items:center;color:var(--ink);font-weight:500;font-size:14px;padding:9px 10px;border-radius:10px;margin:2px 0;line-height:1.3}
+nav a i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:12px;font-weight:700}
+nav a.on{background:var(--pri2);color:var(--pri);font-weight:700}nav a.on i{background:var(--pri);color:#fff}
+nav hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.promo{margin-top:auto;background:var(--pri2);border-radius:14px;padding:16px;text-align:center;font-weight:700;font-size:14px}
+.btn{display:inline-flex;gap:8px;align-items:center;border:0;border-radius:999px;padding:11px 22px;font:600 14px inherit;font-family:inherit;cursor:pointer;background:var(--pri);color:#fff}
+.btn.o{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.promo .btn{margin-top:10px;padding:9px 16px;font-size:13px}
+main{margin-left:236px}
+.top{display:flex;gap:10px;justify-content:flex-end;align-items:center;padding:16px 28px;flex-wrap:wrap}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;min-width:260px}
+.search input{border:0;background:none;outline:0;color:var(--ink);font:inherit;font-size:13px;flex:1}
+.search kbd{font:11px ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--mute)}
+.ic{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 12.5px inherit;font-family:inherit;cursor:pointer}
+.hero{padding:6px 40px 38px;display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center;background:radial-gradient(900px 300px at 85% 30%,var(--pri2),transparent 70%)}
+.logos{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:32px;font-weight:800;letter-spacing:-.02em}.logos span{color:var(--mute);font-weight:300}
+h1{font-size:38px;line-height:1.15;margin:20px 0 10px;letter-spacing:-.02em}h1 em{font-style:normal;color:var(--pri)}
+.hero p{color:var(--mute);font-size:17px;margin:0 0 22px}.hero .row{display:flex;gap:12px;flex-wrap:wrap}
+.art{justify-self:center}
+.grid{padding:0 28px 10px;display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 2px 10px rgba(60,50,150,.05);scroll-margin-top:14px}
+.c3{grid-column:span 3}.c2{grid-column:span 2}.c4{grid-column:span 4}.c6{grid-column:span 6}
+.card h2{margin:0 0 8px;font-size:18px;display:flex;gap:12px;align-items:center;letter-spacing:-.01em}
+.n{flex:none;width:34px;height:34px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;background:var(--pri)}
+.n.g{background:var(--ok)}.n.y{background:#f59e0b}
+.card>p{color:var(--mute);margin:4px 0 12px;font-size:14px}
+.card h3{font-size:14px;margin:16px 0 6px}
+.code{position:relative;background:var(--code);border-radius:12px;padding:30px 16px 14px;margin:10px 0}
+.code:before{content:"";position:absolute;left:14px;top:11px;width:9px;height:9px;border-radius:50%;background:#ff5f57;box-shadow:16px 0 #febc2e,32px 0 #28c840}
+.code pre{margin:0;overflow-x:auto;color:var(--codet);font:12.5px/1.7 ui-monospace,Consolas,monospace}
+.copy{position:absolute;right:10px;top:8px;background:#2c3263;color:#e6e8ff;border:0;border-radius:7px;padding:4px 10px;font:600 11.5px inherit;font-family:inherit;cursor:pointer}
+.copy.done{background:var(--ok)}
+.ck{list-style:none;padding:0;margin:8px 0}.ck li{display:flex;gap:10px;margin:9px 0;font-size:14px}
+.ck li:before{content:"✓";flex:none;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font-size:12px;display:grid;place-items:center;margin-top:2px}
+.ok{background:var(--okbg);border:1px solid #b7e7c8;border-radius:10px;padding:10px 14px;font-size:13px;margin:10px 0}
+.steps{padding-left:20px}.steps li{margin:10px 0;font-size:14px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--chip);text-align:left;padding:9px 12px;font-size:12px}td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}td:first-child{font-weight:600}
+.tips{background:var(--tip)}.sec{background:var(--warn);border-color:var(--warnl)}
+.sec .btn{background:transparent;color:var(--ink);border:1.5px solid var(--warnl);padding:9px 18px;font-size:13px}
+.yt{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:12px}
+.vc{border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative;background:var(--card)}
+.vc .th{height:105px;background:var(--code);display:grid;place-items:center;color:#fff;font-size:13px;font-weight:600}.vc .th img{width:100%;height:100%;object-fit:cover}
+.vc .m{padding:9px 12px;font-size:13px}.vc .m b{display:block}.vc .th{position:relative;text-decoration:none;color:#fff}.vc .th.pl:after{content:"▶";position:absolute;width:38px;height:38px;border-radius:50%;background:rgba(220,38,38,.92);display:grid;place-items:center;font-size:14px;padding-left:3px}.vc .m a.tt{color:var(--ink);font-weight:700;display:block}.vc .m a.tt:hover,.vc .m a.ov:hover{text-decoration:underline}.empty{grid-column:1/-1;border:1.5px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mute);font-size:13.5px}.vc .x{position:absolute;top:6px;right:6px;border:0;border-radius:50%;width:22px;height:22px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.add{display:flex;gap:8px;flex-wrap:wrap}.add input{flex:1 1 180px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:9px 14px;font:inherit;font-size:13px}.add .btn{padding:9px 18px}
+footer{margin:22px 28px 0;border-top:1px solid var(--line);padding:18px 0 30px;color:var(--mute);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:26px}.cols h3{margin-top:18px}.sub{display:block;margin:12px 0 4px;font-size:13.5px}
+.wn{background:var(--warn);border:1px solid var(--warnl);border-radius:10px;padding:10px 14px;font-size:13px;margin:12px 0}
+.vc .th.web{background:linear-gradient(135deg,var(--pri2),var(--chip));color:var(--ink);flex-direction:column;gap:6px;display:flex;align-items:center;justify-content:center;font-size:12.5px}.vc .th.web img{width:32px;height:32px;border-radius:6px;object-fit:contain}
+.tag{display:inline-block;font:700 10px inherit;font-family:inherit;letter-spacing:.06em;background:var(--chip);color:var(--mute);border-radius:999px;padding:1px 8px;margin-bottom:3px}
+#lb{position:fixed;inset:0;background:rgba(8,10,30,.85);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;z-index:50;padding:20px}#lb.on{display:flex}#lb img{max-width:92vw;max-height:80vh;border-radius:10px}#lb a,#lb button{color:#fff}#lb button{background:rgba(255,255,255,.15);border:0;border-radius:999px;padding:7px 16px;cursor:pointer;font:600 13px inherit;font-family:inherit}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}th[colspan]{background:var(--pri2);color:var(--pri)}
+.nf input,.nf textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 14px;font:inherit;font-size:13.5px;margin-bottom:8px}.nf textarea{font-family:ui-monospace,Consolas,monospace;resize:vertical}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}.nn{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}.nn pre{white-space:pre-wrap;word-break:break-word;margin:6px 0 8px;font:12.5px/1.55 ui-monospace,Consolas,monospace;max-height:180px;overflow:auto}
+.ac{display:flex;gap:6px;align-items:center}.ac button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:3px 11px;font:600 11.5px inherit;font-family:inherit;cursor:pointer}.ac time{margin-left:auto;font-size:11px;color:var(--mute)}
+.hide{display:none!important}
+@media(max-width:1000px){.two{grid-template-columns:1fr}.cols{grid-template-columns:1fr}aside{position:static;width:auto;flex-direction:row;flex-wrap:wrap;gap:6px;padding:12px}.brand{padding:0 8px 0 0;font-size:16px}.brand svg,.promo,nav hr{display:none}nav{display:flex;flex-wrap:wrap}nav a i{display:none}main{margin:0}.hero{grid-template-columns:1fr;padding:6px 20px 30px}.art{display:none}.c3,.c2,.c4{grid-column:span 6}}
+@media print{aside,.top,.copy,.add,.hero .row{display:none}main{margin:0}.card{break-inside:avoid;box-shadow:none}body{background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><svg width="64" height="40" viewBox="0 0 64 40" fill="none" stroke="#ea4b71" stroke-width="4"><circle cx="8" cy="20" r="6"/><circle cx="30" cy="20" r="6"/><circle cx="52" cy="8" r="6"/><circle cx="52" cy="32" r="6"/><path d="M14 20h10M36 20h6l6-9M42 20l6 9"/></svg>n8n +<br>Docker +<br>ngrok</div>
+  <nav id="nav">
+    <a href="#intro" class="on"><i>⌂</i>Introduction</a>
+    <a href="#pre"><i>0</i>Prerequisites</a>
+    <a href="#s1"><i>1</i>Exposing n8n with ngrok</a>
+    <a href="#s2"><i>2</i>Configuring &amp; Running the n8n Container</a>
+    <a href="#s3"><i>3</i>Environment Variables</a>
+    <a href="#s4"><i>4</i>Classic Workflow Canvas &amp; Troubleshooting</a>
+    <a href="#daily"><i>↻</i>Daily Routine</a>
+    <a href="#s5"><i>5</i>Advanced Options (Compose)</a>
+    <hr>
+    <a href="#tips"><i>💡</i>Quick Tips</a>
+    <a href="#videos"><i>🔗</i>References</a>
+    <a href="#notes"><i>📝</i>Notes</a>
+  </nav>
+  <div class="promo">🚀<br>Automate Smarter with n8n!<br><a class="btn" href="#s1">Get Started →</a></div>
+</aside>
+
+<main>
+  <div class="top">
+    <label class="search">🔍<input id="q" placeholder="Search documentation…" autocomplete="off"><kbd>Ctrl + K</kbd></label>
+    <button class="ic" onclick="window.print()">PDF</button>
+    <button class="ic" id="dlh">HTML</button>
+    <button class="ic" id="theme" title="Toggle theme">☀ / ☾</button>
+  </div>
+
+  <section class="hero" id="intro">
+    <div>
+      <div class="logos"><svg width="72" height="44" viewBox="0 0 64 40" fill="none" stroke="#ea4b71" stroke-width="4"><circle cx="8" cy="20" r="6"/><circle cx="30" cy="20" r="6"/><circle cx="52" cy="8" r="6"/><circle cx="52" cy="32" r="6"/><path d="M14 20h10M36 20h6l6-9M42 20l6 9"/></svg>n8n <span>+</span> Docker <span>+</span> ngrok</div>
+      <h1>Expose your <em>n8n</em> workflow<br>to the internet easily!</h1>
+      <p>A complete step-by-step guide to run n8n with Docker and ngrok. Self-hosted automation reference · Windows / WSL 2 · <b>v2.1.0</b></p>
+      <div class="row"><a class="btn" href="#s1">▶ Get Started</a><a class="btn o" href="#s5">📖 Read Docs</a></div>
+    </div>
+    <svg class="art" width="300" height="210" viewBox="0 0 300 210"><ellipse cx="150" cy="105" rx="140" ry="95" fill="var(--pri2)"/><path d="M70 160L100 40h140l-20 120z" fill="#1c2140" stroke="#c7cbe8" stroke-width="5" stroke-linejoin="round"/><g fill="none" stroke="#ea4b71" stroke-width="5"><circle cx="135" cy="100" r="8"/><circle cx="165" cy="100" r="8"/><circle cx="195" cy="80" r="8"/><circle cx="195" cy="122" r="8"/><path d="M143 100h14M173 100h8l10-14M181 100l10 14"/></g><path d="M50 172h200l-8 14H58z" fill="#c7cbe8"/></svg>
+  </section>
+
+  <div class="grid" id="cards">
+    <article class="card c6" id="pre">
+      <h2><span class="n">0</span>Prerequisites &amp; System Virtualization</h2>
+      <p>Running <b>n8n 3.0+</b> reliably requires Docker with the WSL 2 backend (npm-based global installations are deprecated for newer versions). Complete these checks before installing Docker Desktop.</p>
+      <div class="cols"><div>
+        <h3>A. Check Windows features (no commands)</h3>
+        <ol class="steps"><li>Press <code>Win + R</code>, type <code>optionalfeatures</code>, press Enter.</li><li>Look for <b>Windows Subsystem for Linux</b> and <b>Virtual Machine Platform</b>.</li><li>If both are ticked, the Windows parts are installed. If not, tick them, click OK, and restart.</li></ol>
+        <h3>B. Turn on CPU virtualization</h3>
+        <b class="sub">Check if it is already on</b>
+        <ol class="steps"><li>Press <code>Ctrl + Shift + Esc</code> to open Task Manager.</li><li>Open <b>Performance</b>, then <b>CPU</b>.</li><li>Look at <b>Virtualization</b> at the bottom right. If it says <b>Enabled</b>, go to step C.</li></ol>
+        <b class="sub">If it says Disabled</b>
+        <p><b>1. Open BIOS/UEFI.</b> Restart the PC and press the BIOS key while the logo shows. It is usually <code>Del</code>, <code>F2</code>, <code>F10</code> or <code>F12</code>. If you cannot get in: Settings → Recovery → Advanced startup → Restart now → Troubleshoot → Advanced options → UEFI Firmware Settings.</p>
+        <p><b>2. Enable virtualization.</b> Go to the <b>Advanced</b>, <b>CPU Configuration</b> or <b>Processor</b> menu. Intel CPU: turn on <b>Intel Virtualization Technology</b> (VT-x). AMD CPU: turn on <b>SVM Mode</b> (AMD-V). Save and exit (usually <code>F10</code>).</p>
+        <p><b>3. Verify.</b> Open Task Manager → Performance → CPU and confirm <b>Virtualization: Enabled</b>. If the change does not show, use <b>Restart</b>, not Shut down, because Windows Fast Startup can keep the old setting after a shutdown.</p>
+        <div class="wn">If the BIOS is locked or the option is missing, ask IT. Without virtualization, Docker Desktop will not run.</div>
+      </div><div>
+        <h3>C. Check and install WSL 2</h3>
+        <b class="sub">Check whether WSL is installed (PowerShell)</b>
+        <div class="code"><button class="copy">Copy</button><pre>wsl --status
+wsl --version
+wsl -l -v</pre></div>
+        <ul class="ck"><li><span><code>wsl --status</code> shows the default version. You want <b>Default Version: 2</b>.</span></li><li><span><code>wsl --version</code> shows the WSL version. An error means WSL is missing or very old.</span></li><li><span><code>wsl -l -v</code> lists installed Linux distributions. An empty list is fine for Docker.</span></li><li><span>The message <i>"The Windows Subsystem for Linux is not installed"</i> means you must install it.</span></li></ul>
+        <b class="sub">Install or repair WSL (PowerShell as Administrator)</b>
+        <div class="code"><button class="copy">Copy</button><pre>wsl --install --no-distribution
+wsl --set-default-version 2
+wsl --update</pre></div>
+        <p>Then <b>restart</b> the PC (use Restart, not Shut down) and run <code>wsl --status</code> again.</p>
+        <div class="wn">If installation fails, check that virtualization is enabled (step B) and that Windows Update is current.</div>
+        <h3>D. Install Docker Desktop</h3>
+        <p>Run the installer, choose <b>Per-user installation (Recommended)</b> with <b>WSL 2</b> selected, and click <b>OK</b>. If prompted for elevated privileges, either complete the WSL install first or switch to <i>All-users installation</i> with <i>Allow Windows Containers</i> unchecked.</p>
+      </div></div>
+    </article>
+
+    <article class="card c3" id="s1">
+      <h2><span class="n">1</span>Exposing n8n with ngrok</h2>
+      <p>Install ngrok via <code>winget</code> (adds it to PATH automatically), then register your auth token once.</p>
+      <div class="code"><button class="copy">Copy</button><pre>winget install Ngrok.Ngrok
+ngrok config add-authtoken YOUR_NGROK_AUTHTOKEN</pre></div>
+      <ul class="ck">
+        <li><span><b>Start the tunnel:</b> <code>ngrok http 5678</code> — keep this terminal open; closing it stops the tunnel.</span></li>
+        <li><span><b>Use your static domain:</b> <code>ngrok http --url=overshot-scrimmage-unadvised.ngrok-free.dev 5678</code></span></li>
+        <li><span><b>Confirm session status:</b> <b>online</b>, with <code>Forwarding</code> pointing to <code>http://localhost:5678</code></span></li>
+      </ul>
+      <div class="code"><button class="copy">Copy</button><pre>ngrok http --url=overshot-scrimmage-unadvised.ngrok-free.dev 5678</pre></div>
+    </article>
+
+    <article class="card c3" id="s2">
+      <h2><span class="n g">2</span>Configuring &amp; Running the n8n Container</h2>
+      <p>Always run n8n in Docker with a mapped volume so workflows, credentials and settings survive restarts.</p>
+      <div class="code"><button class="copy">Copy</button><pre>docker run -d --name n8n -p 5678:5678 `
+  -e GENERIC_TIMEZONE="Asia/Dhaka" `
+  -e TZ="Asia/Dhaka" `
+  -e N8N_PROXY_HOPS="1" `
+  -v n8n_data:/home/node/.n8n `
+  n8nio/n8n:latest</pre></div>
+      <div class="ok">✔ You can also launch it via Docker Desktop's <i>Run a new container</i> popup.</div>
+      <h3>Daily Docker commands</h3>
+      <div class="code"><button class="copy">Copy</button><pre>docker ps          # Check if n8n is running
+docker start n8n   # Start n8n if stopped
+docker stop n8n    # Stop n8n safely
+docker logs n8n    # See logs when something fails</pre></div>
+      <p><b>Note:</b> do not type <code>n8n</code> in PowerShell. It runs inside Docker, not as a Windows executable.</p>
+    </article>
+
+    <article class="card c6" id="s3">
+      <h2><span class="n y">3</span>Environment Variables &amp; Container Settings</h2>
+      <p>Configure timezone, ports, URLs and more.</p>
+      <div class="tw"><table>
+        <tr><th>Setting / Variable</th><th>Recommended Value</th><th>Purpose</th></tr>
+        <tr><td>Container name</td><td><code>n8n</code></td><td>Friendly name in Docker Desktop &amp; CLI.</td></tr>
+        <tr><td>Ports</td><td><code>5678:5678/tcp</code></td><td>Maps host port 5678 to n8n's internal port.</td></tr>
+        <tr><td>Volume</td><td><code>n8n_data:/home/node/.n8n</code></td><td>Persistent storage (or map a folder like <code>C:\n8n_data</code>).</td></tr>
+        <tr><td><code>GENERIC_TIMEZONE</code></td><td><code>Asia/Dhaka</code></td><td>Default timezone for Schedule / Cron triggers.</td></tr>
+        <tr><td><code>TZ</code></td><td><code>Asia/Dhaka</code></td><td>Container system clock timezone.</td></tr>
+        <tr><td><code>N8N_PROXY_HOPS</code></td><td><code>1</code></td><td>Trusts forwarded proxy headers from ngrok.</td></tr>
+        <tr><td><code>N8N_WEBHOOK_URL</code> / <code>WEBHOOK_URL</code></td><td><code>https://overshot-scrimmage-unadvised.ngrok-free.dev</code></td><td>Public HTTPS URL for Zoom &amp; Google Sheets webhooks and OAuth.</td></tr>
+        <tr><td><code>N8N_EDITOR_BASE_URL</code></td><td><code>https://overshot-scrimmage-unadvised.ngrok-free.dev</code></td><td>Public URL used by the editor UI for redirects.</td></tr>
+        <tr><td><code>N8N_RUNNERS_ENABLED</code></td><td><code>true</code></td><td>Enables task runners for JavaScript / Python Code nodes.</td></tr>
+        <tr><td><code>N8N_COMMUNITY_PACKAGES_ENABLED</code></td><td><code>true</code></td><td>Allows installing third-party community nodes.</td></tr>
+      </table></div>
+    
+      <h3>Optional variables you can add later</h3>
+      <p>In <b>Docker Compose</b> add each one as a new line under <code>environment:</code> (<code>- NAME=value</code>). With <b>docker run</b> add <code>-e NAME="value"</code>. After a change, recreate the container (<code>docker compose up -d</code>, or <code>docker rm -f n8n</code> then run again). Your workflows stay safe in the <code>n8n_data</code> volume. Full list: <a href="https://docs.n8n.io/hosting/configuration/environment-variables/" target="_blank" rel="noopener noreferrer">n8n environment variables ↗</a></p>
+      <div class="tw"><table>
+        <tr><th>Variable</th><th>Example value</th><th>What it does</th></tr>
+        <tr><th colspan="3">Security &amp; access</th></tr>
+        <tr><td><code>N8N_ENCRYPTION_KEY</code></td><td><code>a-long-random-string</code></td><td>Key that encrypts saved credentials. n8n creates one automatically inside the data volume, but setting your own lets you restore credentials on a new PC. Back it up. If it is lost, saved credentials cannot be decrypted.</td></tr>
+        <tr><td><code>N8N_SECURE_COOKIE</code></td><td><code>false</code></td><td>Only needed if you open n8n over plain <code>http</code> on another address (for example a LAN IP). Not needed with your https ngrok URL; keep the default there.</td></tr>
+        <tr><th colspan="3">Data &amp; performance</th></tr>
+        <tr><td><code>EXECUTIONS_DATA_PRUNE</code></td><td><code>true</code></td><td>Automatically deletes old execution history so the disk does not fill up.</td></tr>
+        <tr><td><code>EXECUTIONS_DATA_MAX_AGE</code></td><td><code>168</code></td><td>How many hours to keep execution history (168 = 7 days).</td></tr>
+        <tr><td><code>EXECUTIONS_DATA_PRUNE_MAX_COUNT</code></td><td><code>5000</code></td><td>Maximum number of executions to keep.</td></tr>
+        <tr><td><code>EXECUTIONS_DATA_SAVE_ON_SUCCESS</code></td><td><code>none</code></td><td>Do not store successful runs (default is <code>all</code>). Saves space when you only care about errors.</td></tr>
+        <tr><td><code>N8N_PAYLOAD_SIZE_MAX</code></td><td><code>32</code></td><td>Maximum request size in MB (default 16). Raise it if webhooks receive large files.</td></tr>
+        <tr><td><code>N8N_DEFAULT_BINARY_DATA_MODE</code></td><td><code>filesystem</code></td><td>Keeps files and attachments on disk instead of memory. Helps with big files.</td></tr>
+        <tr><th colspan="3">Behavior &amp; logging</th></tr>
+        <tr><td><code>N8N_LOG_LEVEL</code></td><td><code>debug</code></td><td>More detailed logs for troubleshooting (levels: error, warn, info, debug). Read them with <code>docker logs n8n</code>, then set back to <code>info</code>.</td></tr>
+        <tr><td><code>N8N_DEFAULT_LOCALE</code></td><td><code>en</code></td><td>Default language of the editor.</td></tr>
+        <tr><td><code>N8N_DIAGNOSTICS_ENABLED</code></td><td><code>false</code></td><td>Turns off anonymous usage telemetry.</td></tr>
+        <tr><td><code>N8N_VERSION_NOTIFICATIONS_ENABLED</code></td><td><code>false</code></td><td>Hides "new version available" notices.</td></tr>
+        <tr><td><code>N8N_PERSONALIZATION_ENABLED</code></td><td><code>false</code></td><td>Skips the onboarding questions.</td></tr>
+        <tr><th colspan="3">Advanced</th></tr>
+        <tr><td><code>DB_TYPE</code> + <code>DB_POSTGRESDB_*</code></td><td><code>postgresdb</code></td><td>Use PostgreSQL instead of the default SQLite for heavier use. Also needs <code>DB_POSTGRESDB_HOST</code>, <code>_PORT</code>, <code>_DATABASE</code>, <code>_USER</code> and <code>_PASSWORD</code>.</td></tr>
+      </table></div>
+    </article>
+
+    <article class="card c3" id="s4">
+      <h2><span class="n g">4</span>Classic Workflow Canvas &amp; Troubleshooting</h2>
+      <ul class="ck">
+        <li><span><b>Agent Builder vs. Classic Workflow:</b> if n8n opens to the <i>Agent</i> screen (Build / Knowledge / Sessions / Settings), click <b>+</b> top-left and choose <b>Workflow</b> for the drag-and-drop canvas.</span></li>
+        <li><span><b><code>'ngrok' is not recognized</code>:</b> run <code>winget install Ngrok.Ngrok</code> and reopen your terminal, or <code>cd</code> to the folder with <code>ngrok.exe</code>.</span></li>
+        <li><span><b><code>'n8n' is not recognized</code>:</b> expected on Windows — use <code>docker ps</code> or <code>docker start n8n</code>.</span></li>
+        <li><span><b>ERR_NGROK_3200 (endpoint offline):</b> make sure Docker Desktop is running <code>n8n</code>, then re-run <code>ngrok http 5678</code> (or with <code>--url=...</code>) and keep the terminal open.</span></li>
+      </ul>
+    </article>
+
+    <article class="card c3" id="daily">
+      <h2><span class="n">↻</span>Daily Routine: start n8n when the PC is on</h2>
+      <p>Follow these steps each time you turn on the PC.</p>
+      <ol class="steps">
+        <li><b>Open Docker Desktop</b> and wait until the engine is running (bottom-left). Tip: Settings → General → <i>Start Docker Desktop when you sign in</i>.</li>
+        <li><b>Check n8n:</b> run <code>docker ps</code>. If <code>n8n</code> shows <b>Up</b>, go to step 4. With Compose and <code>restart: unless-stopped</code> it usually starts by itself.</li>
+        <li><b>If n8n is not listed:</b> run <code>docker start n8n</code> (docker run setup), or <code>cd C:\n8n</code> then <code>docker compose up -d</code> (Compose setup).</li>
+        <li><b>Start ngrok</b> in a new PowerShell window and keep it open. Confirm <b>Session Status: online</b>.</li>
+        <li><b>Open n8n:</b> <code>https://overshot-scrimmage-unadvised.ngrok-free.dev</code> (public) or <code>http://localhost:5678</code> (this PC only).</li>
+        <li><b>When finished:</b> press <code>Ctrl + C</code> in the ngrok window, and optionally run <code>docker stop n8n</code>.</li>
+      </ol>
+      <div class="code"><button class="copy">Copy</button><pre>docker ps
+docker start n8n
+ngrok http --url=overshot-scrimmage-unadvised.ngrok-free.dev 5678</pre></div>
+      <p><b>Note:</b> webhooks and scheduled workflows only run while the PC, Docker and ngrok are all on.</p>
+    </article>
+
+
+    <article class="card c6" id="s5">
+      <h2><span class="n">5</span>Advanced Options: Docker Compose</h2>
+      <p>Yes, Compose is worth using. It keeps every setting in one file, so you never retype the long <code>docker run</code> command. Your original file is below, with steps to create it.</p>
+      <h3>Create the file with Notepad</h3>
+      <ol class="steps">
+        <li>Create a folder named <code>n8n</code> (for example <code>C:\n8n</code>).</li>
+        <li>Open <b>Notepad</b> and paste the code below (use the Copy button).</li>
+        <li>Click <b>File → Save As</b>, open your <code>n8n</code> folder, set <b>Save as type</b> to <b>All files (*.*)</b>, type the file name <code>docker-compose.yml</code>, set encoding to <b>UTF-8</b> and click <b>Save</b>. If you leave "Text Documents", Windows saves <code>docker-compose.yml.txt</code> and Compose will not find it. In File Explorer, turn on <b>View → Show → File name extensions</b> to check.</li>
+        <li>Open PowerShell, run <code>cd C:\n8n</code>, then <code>docker compose up -d</code>.</li>
+      </ol>
+      <div class="wn">Already started n8n with <code>docker run</code>? Run <code>docker rm -f n8n</code> first, because two containers cannot share the name <code>n8n</code>. Your data stays in the <code>n8n_data</code> volume.</div>
+      <div class="code"><button class="copy">Copy</button><pre>services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=Asia/Dhaka
+      - TZ=Asia/Dhaka
+      - N8N_PROXY_HOPS=1
+      - WEBHOOK_URL=https://overshot-scrimmage-unadvised.ngrok-free.dev
+      - N8N_EDITOR_BASE_URL=https://overshot-scrimmage-unadvised.ngrok-free.dev
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:</pre></div>
+      <h3>What each line means</h3>
+      <ul class="ck">
+        <li><span><code>services:</code> / <code>n8n:</code> lists the containers to run. Here there is one, called n8n.</span></li>
+        <li><span><code>image</code> is what Docker downloads. <code>latest</code> is the newest n8n; you can pin a specific version tag instead.</span></li>
+        <li><span><code>container_name</code> is the name used in <code>docker start n8n</code>, <code>docker logs n8n</code> and so on.</span></li>
+        <li><span><code>restart: unless-stopped</code> starts n8n automatically when Docker starts, unless you stopped it yourself.</span></li>
+        <li><span><code>ports "5678:5678"</code> is <i>PC port : container port</i>. If 5678 is taken, change the left number only, and point ngrok to the new number.</span></li>
+        <li><span><code>environment</code> holds the settings. Add more lines from the optional variables table in section 3.</span></li>
+        <li><span><code>volumes</code> keeps your workflows and credentials. The bottom <code>volumes: n8n_data:</code> line declares it.</span></li>
+        <li><span>Indent with <b>spaces only</b> (2 per level). Tabs break YAML files.</span></li>
+      </ul>
+      <h3>Compose commands (run inside the n8n folder)</h3>
+      <div class="code"><button class="copy">Copy</button><pre>docker compose up -d      # Create/start n8n and apply changed settings
+docker compose down       # Stop and remove the container (data stays)
+docker compose logs -f    # Follow the logs live
+docker compose pull       # Download a newer n8n image</pre></div>
+      <p><b>Update n8n:</b> run <code>docker compose pull</code> then <code>docker compose up -d</code>. Do not add <code>-v</code> to <code>docker compose down</code> unless you want to delete your data.</p>
+    </article>
+
+    <div class="two c6">
+      <article class="card tips" id="tips">
+        <h2>💡 Quick Tips</h2>
+        <ul class="ck"><li>Use a custom domain for better access.</li><li>Keep your n8n data in a persistent volume.</li><li>Check logs if something isn't working.</li></ul>
+      </article>
+      <article class="card sec">
+        <h2>🛡 Security Note</h2>
+        <p style="color:inherit">If your ngrok auth token was ever visible in a screenshot or shared chat, regenerate it from your ngrok dashboard.</p>
+        <a class="btn" href="https://dashboard.ngrok.com" target="_blank" rel="noopener">Go to Dashboard →</a>
+      </article>
+    </div>
+
+    <article class="card c6" id="videos">
+      <h2>🔗 References</h2>
+      <p>Save YouTube videos (with preview), any web link, or images (JPG, PNG…). Click a card to open it. Saved in your browser.</p>
+      <div class="add"><input id="yu" placeholder="Paste a YouTube link, web link or image URL…"><input id="yt" placeholder="Title (optional)"><button class="btn" id="ya">Add</button><label class="btn o" for="yf">📷 Upload image</label><input type="file" id="yf" accept="image/*" hidden></div>
+      <small id="msg" style="color:var(--mute)"></small>
+      <div class="yt" id="vl"></div>
+    </article>
+
+    <article class="card c6" id="notes">
+      <h2>📝 Notes</h2>
+      <p>Save important text about n8n, Docker or ngrok (commands, URLs, reminders). Saved in this browser only. Do not store passwords or tokens here, because browser storage is not encrypted.</p>
+      <div class="nf"><input id="nt" placeholder="Note title"><textarea id="nb" rows="4" placeholder="Write or paste your note…"></textarea></div>
+      <div class="add"><button class="btn" id="ns">Save note</button><button class="btn o" id="nc" style="display:none">Cancel edit</button></div>
+      <small id="nmsg" style="color:var(--mute)"></small>
+      <div class="notes" id="nl"></div>
+    </article>
+  </div>
+
+  <footer><span><b>n8n • Docker • ngrok</b> &nbsp;|&nbsp; Automate. Connect. Build Smarter.</span><span>v2.1.0 · Windows / WSL 2</span></footer>
+</main>
+
+<div id="lb"><img alt=""><div><a id="lbo" target="_blank" rel="noopener noreferrer" style="margin-right:14px">Open original ↗</a><button id="lbx">Close</button></div></div>
+<script>
+(function(){
+  var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))};
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('n8n_theme');if(t)root.dataset.theme=t}catch(e){}
+  $('#theme').onclick=function(){var d=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=d;try{localStorage.setItem('n8n_theme',d)}catch(e){}};
+  $$('.copy').forEach(function(b){b.onclick=function(){
+    var txt=$('pre',b.parentNode).innerText;
+    var done=function(){b.textContent='Copied';b.classList.add('done');setTimeout(function(){b.textContent='Copy';b.classList.remove('done')},1400)};
+    if(navigator.clipboard)navigator.clipboard.writeText(txt).then(done,done);else done();
+  }});
+  var q=$('#q');
+  document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();q.focus()}});
+  q.oninput=function(){var v=q.value.trim().toLowerCase();$$('#cards .card').forEach(function(c){c.classList.toggle('hide',!!v&&c.innerText.toLowerCase().indexOf(v)<0)})};
+  var links=$$('#nav a'),secs=links.map(function(a){return $(a.getAttribute('href'))});
+  function spy(){var y=window.scrollY+120,k=0;secs.forEach(function(s,i){if(s&&s.offsetTop<=y)k=i});links.forEach(function(a,i){a.classList.toggle('on',i===k)})}
+  window.addEventListener('scroll',spy);
+  var KEY='n8n_guide_refs',vl=$('#vl'),msg=$('#msg');
+  function ld(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+  function sv(v){try{localStorage.setItem(KEY,JSON.stringify(v));msg.textContent='';return true}catch(e){msg.textContent='Could not save: browser storage is full or blocked.';return false}}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function host(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}}
+  function yid(u){try{var o=new URL(u),h=o.hostname.replace(/^www\./,'');if(h==='youtu.be')return o.pathname.slice(1,12);if(/(^|\.)youtube\.com$/.test(h)){var v=o.searchParams.get('v');if(v)return v.slice(0,11);var m=o.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{11})/);if(m)return m[1]}}catch(e){}return null}
+  function isImg(u){try{return /\.(jpe?g|png|gif|webp|svg|avif)$/i.test(new URL(u).pathname)}catch(e){return false}}
+  var T='target="_blank" rel="noopener noreferrer"';
+  function draw(){var v=ld();
+    if(!v.length){vl.innerHTML='<div class="empty">No references yet. Paste a link above or upload an image.</div>';return}
+    vl.innerHTML=v.map(function(x,i){
+      var rm='<button class="x" data-i="'+i+'" title="Remove">×</button>',t=esc(x.t),h;
+      if(x.k==='yt'){h='https://www.youtube.com/watch?v='+x.id;
+        return '<div class="vc">'+rm+'<a class="th pl" href="'+h+'" '+T+'><img alt="" src="https://img.youtube.com/vi/'+x.id+'/hqdefault.jpg"></a><div class="m"><span class="tag">VIDEO</span><a class="tt" href="'+h+'" '+T+'>'+t+'</a><a class="ov" href="'+h+'" '+T+'>Open Video ↗</a></div></div>'}
+      if(x.k==='img')return '<div class="vc">'+rm+'<a class="th" href="#" data-lb="'+i+'"><img alt="" src="'+esc(x.src)+'"></a><div class="m"><span class="tag">IMAGE</span><a class="tt" href="#" data-lb="'+i+'">'+t+'</a><a class="ov" href="#" data-lb="'+i+'">View Image</a></div></div>';
+      h=esc(x.u);return '<div class="vc">'+rm+'<a class="th web" href="'+h+'" '+T+'><img alt="" src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(host(x.u))+'&sz=64"><span>'+esc(host(x.u))+'</span></a><div class="m"><span class="tag">LINK</span><a class="tt" href="'+h+'" '+T+'>'+t+'</a><a class="ov" href="'+h+'" '+T+'>Open Link ↗</a></div></div>'}).join('')}
+  var lb=$('#lb');
+  function closeLb(){lb.classList.remove('on')}
+  $('#lbx').onclick=closeLb;lb.onclick=function(e){if(e.target===lb)closeLb()};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLb()});
+  vl.onclick=function(e){
+    var r=e.target.getAttribute('data-i');if(r!==null){var v=ld();v.splice(+r,1);sv(v);draw();return}
+    var l=e.target.closest&&e.target.closest('[data-lb]');
+    if(l){e.preventDefault();var x=ld()[+l.getAttribute('data-lb')];$('img',lb).src=x.src;var o=$('#lbo');if(x.u){o.href=x.u;o.style.display=''}else o.style.display='none';lb.classList.add('on')}};
+  $('#ya').onclick=function(){
+    var u=$('#yu').value.trim(),t=$('#yt').value.trim();if(!u){msg.textContent='Paste a link first.';return}
+    if(!/^[a-z][a-z0-9+.-]*:/i.test(u))u='https://'+u;
+    try{new URL(u)}catch(e){msg.textContent='That does not look like a valid link.';return}
+    var id=yid(u),item=id?{k:'yt',id:id,u:u,t:t||'YouTube Video'}:isImg(u)?{k:'img',src:u,u:u,t:t||host(u)}:{k:'web',u:u,t:t||host(u)};
+    var v=ld();v.push(item);if(sv(v)){$('#yu').value='';$('#yt').value='';draw()}};
+  $('#yf').onchange=function(){var f=this.files[0],inp=this;if(!f)return;
+    var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){
+      var m=1000,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      var v=ld();v.push({k:'img',src:c.toDataURL('image/jpeg',.82),u:'',t:$('#yt').value.trim()||f.name.replace(/\.[^.]+$/,'')});if(sv(v)){$('#yt').value='';draw()}inp.value=''};
+      im.onerror=function(){msg.textContent='Could not read that image.'};im.src=rd.result};rd.readAsDataURL(f)};
+  var NK='n8n_guide_notes',nl=$('#nl'),nmsg=$('#nmsg'),editId=null;
+  function nld(){try{return JSON.parse(localStorage.getItem(NK))||[]}catch(e){return[]}}
+  function nsv(v){try{localStorage.setItem(NK,JSON.stringify(v));nmsg.textContent='';return true}catch(e){nmsg.textContent='Could not save: browser storage is full or blocked.';return false}}
+  function ndraw(){var v=nld();nl.innerHTML=v.length?v.map(function(n,i){return '<div class="nn"><b>'+esc(n.t||'Untitled')+'</b><pre>'+esc(n.b)+'</pre><div class="ac"><button data-a="c" data-i="'+i+'">Copy</button><button data-a="e" data-i="'+i+'">Edit</button><button data-a="d" data-i="'+i+'">Delete</button><time>'+esc(n.d)+'</time></div></div>'}).join(''):'<div class="empty">No notes yet. Write one above and click Save note.</div>'}
+  function nreset(){editId=null;$('#nt').value='';$('#nb').value='';$('#ns').textContent='Save note';$('#nc').style.display='none';nmsg.textContent=''}
+  $('#nc').onclick=nreset;
+  $('#ns').onclick=function(){var t=$('#nt').value.trim(),b=$('#nb').value;if(!t&&!b.trim()){nmsg.textContent='Write something first.';return}
+    var v=nld(),it={t:t,b:b,d:new Date().toLocaleDateString()};if(editId!==null&&v[editId])v[editId]=it;else v.unshift(it);
+    if(nsv(v)){nreset();ndraw()}};
+  nl.onclick=function(e){var el=e.target,a=el.getAttribute('data-a');if(!a)return;var i=+el.getAttribute('data-i'),v=nld(),n=v[i];if(!n)return;
+    if(a==='d'){if(el.textContent==='Delete'){el.textContent='Sure?';setTimeout(function(){el.textContent='Delete'},2500);return}v.splice(i,1);nsv(v);if(editId!==null)nreset();ndraw()}
+    else if(a==='e'){editId=i;$('#nt').value=n.t;$('#nb').value=n.b;$('#ns').textContent='Update note';$('#nc').style.display='';$('#nt').focus()}
+    else{var ok=function(){el.textContent='Copied';setTimeout(function(){el.textContent='Copy'},1200)};if(navigator.clipboard)navigator.clipboard.writeText(n.b).then(ok,ok);else ok()}};
+  $('#dlh').onclick=function(){var b=new Blob(['<!DOCTYPE html>'+root.outerHTML],{type:'text/html'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='n8n-docker-ngrok-setup-guide-v2.1.0.html';document.body.appendChild(a);a.click();a.remove()};
+  draw();ndraw();spy();
+})();
+</script>
+</body>
+</html>
